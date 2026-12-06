@@ -1,0 +1,702 @@
+Loading Arch = amd64
+ELF Relocation addr: 0x0000000000000000
+ELF Loaded at 0x0000000000400000, 0x0000000000400000
+SEG SIZE: 0x0000000000429e60
+Initializing Hyperspace...
+Starting Lua
+Initializing Lua
+[Lua]: Hyperspace SWIG Lua loaded    
+Lua initialized!
+Lua Inited
+Hyperspace initialized
+Version: 1.6.13
+Loading settings
+Initializing Crash Catcher...
+Starting up
+Loading text
+Warning: Doubly defined name in dictionary for language pt: aug_AUGMENT_SLOT_desc
+Warning: Doubly defined name in dictionary for language pt: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language pt: hotkey_weapon1
+Warning: Doubly defined name in dictionary for language pt: hotkey_weapon2
+Warning: Doubly defined name in dictionary for language pt: hotkey_weapon3
+Warning: Doubly defined name in dictionary for language pt: hotkey_weapon4
+Warning: Doubly defined name in dictionary for language pt: hotkey_drone1
+Warning: Doubly defined name in dictionary for language pt: hotkey_drone2
+Warning: Doubly defined name in dictionary for language pt: hotkey_drone3
+Warning: Doubly defined name in dictionary for language pt: font_halflife
+Warning: Doubly defined name in dictionary for language pt: font_dotgothic
+Warning: Doubly defined name in dictionary for language pt: max_augments
+Warning: Doubly defined name in dictionary for language it: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language it: hotkey_weapon1
+Warning: Doubly defined name in dictionary for language it: hotkey_weapon2
+Warning: Doubly defined name in dictionary for language it: hotkey_weapon3
+Warning: Doubly defined name in dictionary for language it: hotkey_weapon4
+Warning: Doubly defined name in dictionary for language it: hotkey_drone1
+Warning: Doubly defined name in dictionary for language it: hotkey_drone2
+Warning: Doubly defined name in dictionary for language it: hotkey_drone3
+Warning: Doubly defined name in dictionary for language it: font_halflife
+Warning: Doubly defined name in dictionary for language it: font_dotgothic
+Warning: Doubly defined name in dictionary for language it: max_augments
+Warning: Doubly defined name in dictionary for language ru: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language ru: hotkey_weapon1
+Warning: Doubly defined name in dictionary for language ru: hotkey_weapon2
+Warning: Doubly defined name in dictionary for language ru: hotkey_weapon3
+Warning: Doubly defined name in dictionary for language ru: hotkey_weapon4
+Warning: Doubly defined name in dictionary for language ru: hotkey_drone1
+Warning: Doubly defined name in dictionary for language ru: hotkey_drone2
+Warning: Doubly defined name in dictionary for language ru: hotkey_drone3
+Warning: Doubly defined name in dictionary for language ru: font_halflife
+Warning: Doubly defined name in dictionary for language ru: font_dotgothic
+Warning: Doubly defined name in dictionary for language ru: max_augments
+Warning: Doubly defined name in dictionary for language fr: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language fr: hotkey_weapon1
+Warning: Doubly defined name in dictionary for language fr: hotkey_weapon2
+Warning: Doubly defined name in dictionary for language fr: hotkey_weapon3
+Warning: Doubly defined name in dictionary for language fr: hotkey_weapon4
+Warning: Doubly defined name in dictionary for language fr: hotkey_drone1
+Warning: Doubly defined name in dictionary for language fr: hotkey_drone2
+Warning: Doubly defined name in dictionary for language fr: hotkey_drone3
+Warning: Doubly defined name in dictionary for language fr: font_halflife
+Warning: Doubly defined name in dictionary for language fr: font_dotgothic
+Warning: Doubly defined name in dictionary for language fr: max_augments
+Warning: Doubly defined name in dictionary for language es: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language es: hotkey_weapon1
+Warning: Doubly defined name in dictionary for language es: hotkey_weapon2
+Warning: Doubly defined name in dictionary for language es: hotkey_weapon3
+Warning: Doubly defined name in dictionary for language es: hotkey_weapon4
+Warning: Doubly defined name in dictionary for language es: hotkey_drone1
+Warning: Doubly defined name in dictionary for language es: hotkey_drone2
+Warning: Doubly defined name in dictionary for language es: hotkey_drone3
+Warning: Doubly defined name in dictionary for language es: font_halflife
+Warning: Doubly defined name in dictionary for language es: font_dotgothic
+Warning: Doubly defined name in dictionary for language es: max_augments
+Warning: Doubly defined name in dictionary for language de: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language it: crewlist_more
+Warning: Doubly defined name in dictionary for language de: font_halflife
+Warning: Doubly defined name in dictionary for language de: font_dotgothic
+Warning: Doubly defined name in dictionary for language de: max_augments
+Warning: Doubly defined name in dictionary for language ko: continue
+Warning: Doubly defined name in dictionary for language ko: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language ko: hotkey_weapon1
+Warning: Doubly defined name in dictionary for language ko: hotkey_weapon2
+Warning: Doubly defined name in dictionary for language ko: hotkey_weapon3
+Warning: Doubly defined name in dictionary for language ko: hotkey_weapon4
+Warning: Doubly defined name in dictionary for language ko: hotkey_drone1
+Warning: Doubly defined name in dictionary for language ko: hotkey_drone2
+Warning: Doubly defined name in dictionary for language ko: hotkey_drone3
+Warning: Doubly defined name in dictionary for language ko: font
+Warning: Doubly defined name in dictionary for language ko: max_augments
+Warning: Doubly defined name in dictionary for language pl: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language pl: hotkey_weapon1
+Warning: Doubly defined name in dictionary for language pl: hotkey_weapon2
+Warning: Doubly defined name in dictionary for language pl: hotkey_weapon3
+Warning: Doubly defined name in dictionary for language pl: hotkey_weapon4
+Warning: Doubly defined name in dictionary for language pl: hotkey_drone1
+Warning: Doubly defined name in dictionary for language pl: hotkey_drone2
+Warning: Doubly defined name in dictionary for language pl: hotkey_drone3
+Warning: Doubly defined name in dictionary for language pl: font_halflife
+Warning: Doubly defined name in dictionary for language pl: font_dotgothic
+Warning: Doubly defined name in dictionary for language pl: max_augments
+Warning: Doubly defined name in dictionary: sectorname_CIVILIAN_SECTOR
+Warning: Doubly defined name in dictionary: sectorname_short_CIVILIAN_SECTOR
+Warning: Doubly defined name in dictionary: tooltip_energyShieldDisplay
+Warning: Doubly defined name in dictionary: tooltip_crew_page_down
+Warning: Doubly defined name in dictionary: tooltip_crew_page_up
+Warning: Doubly defined name in dictionary: tooltip_jump_noJump
+Warning: Doubly defined name in dictionary: tooltip_temporal
+Warning: Doubly defined name in dictionary: tooltip_temporal_enemy
+Warning: Doubly defined name in dictionary: tooltip_PDS_FLEET_ALL
+Warning: Doubly defined name in dictionary: tooltip_PDS_FLEET_ENEMY
+Warning: Doubly defined name in dictionary: tooltip_purchase_limit
+Warning: Doubly defined name in dictionary: ship_PLAYER_SHIP_KESTREL_2_unlock
+Warning: Doubly defined name in dictionary: ship_PLAYER_SHIP_KESTREL_3_unlock
+Warning: Doubly defined name in dictionary: ship_PLAYER_SHIP_ENGI_2_unlock
+Warning: Doubly defined name in dictionary: ship_PLAYER_SHIP_ENGI_3_unlock
+Warning: Doubly defined name in dictionary: hotkey_drone1
+Warning: Doubly defined name in dictionary: hotkey_drone2
+Warning: Doubly defined name in dictionary: hotkey_drone3
+Warning: Doubly defined name in dictionary: hotkey_weapon1
+Warning: Doubly defined name in dictionary: hotkey_weapon2
+Warning: Doubly defined name in dictionary: hotkey_weapon3
+Warning: Doubly defined name in dictionary: hotkey_weapon4
+Warning: Doubly defined name in dictionary: erosion_chance
+Warning: Doubly defined name in dictionary: room_statboost_chance
+Warning: Doubly defined name in dictionary: erosion_effect
+Warning: Doubly defined name in dictionary: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary: pinpoint
+Warning: Doubly defined name in dictionary: max_augments
+Warning: Doubly defined name in dictionary: hotkey_weapon1
+Warning: Doubly defined name in dictionary: hotkey_weapon2
+Warning: Doubly defined name in dictionary: hotkey_weapon3
+Warning: Doubly defined name in dictionary: hotkey_weapon4
+Warning: Doubly defined name in dictionary: hotkey_drone1
+Warning: Doubly defined name in dictionary: hotkey_drone2
+Warning: Doubly defined name in dictionary: hotkey_drone3
+Warning: Doubly defined name in dictionary: hotkey_drone4
+Warning: Doubly defined name in dictionary: hotkey_drone5
+Warning: Doubly defined name in dictionary: hotkey_drone6
+Warning: Doubly defined name in dictionary: warning_pds_all
+Warning: Doubly defined name in dictionary: thank_ai
+Warning: Doubly defined name in dictionary: font_halflife
+Warning: Doubly defined name in dictionary: font_dotgothic
+Warning: Doubly defined name in dictionary: reactor_desc_start
+Warning: Doubly defined name in dictionary: reactor_desc_max
+Warning: Doubly defined name in dictionary: tooltip_oxygen
+Warning: Doubly defined name in dictionary: tooltip_cloaking
+Warning: Doubly defined name in dictionary: temporal
+Warning: Doubly defined name in dictionary: temporal_tooltip
+Warning: Doubly defined name in dictionary: temporal_arm_super_shields
+Warning: Doubly defined name in dictionary: temporal_arm_speed
+Warning: Doubly defined name in dictionary: temporal_arm_slow
+Warning: Doubly defined name in dictionary: temporal_button_speed
+Warning: Doubly defined name in dictionary: temporal_button_slow
+Warning: Doubly defined name in dictionary: confirm_buy_custom
+Warning: Doubly defined name in dictionary: confirm_buy_last_subsystem
+Warning: Doubly defined name in dictionary: fire_chance
+Warning: Doubly defined name in dictionary: breach_chance
+Warning: Doubly defined name in dictionary: stun_chance
+Warning: Doubly defined name in dictionary: free_missile_chance
+Warning: Doubly defined name in dictionary: erosion_chance
+Warning: Doubly defined name in dictionary: erosion_effect
+Warning: Doubly defined name in dictionary: tip_laser
+Warning: Doubly defined name in dictionary: tip_ion
+Warning: Doubly defined name in dictionary: tip_missiles
+Warning: Doubly defined name in dictionary: tip_crew_beam
+Warning: Doubly defined name in dictionary: description_stats
+Warning: Doubly defined name in dictionary: requires_no_power
+Warning: Doubly defined name in dictionary: provides_bonus_power
+Warning: Doubly defined name in dictionary: bomb_shots
+Warning: Doubly defined name in dictionary: cannot_fire
+Warning: Doubly defined name in dictionary: ammo_consumption
+Warning: Doubly defined name in dictionary: redesigned_boost_power_damage_positive
+Warning: Doubly defined name in dictionary: redesigned_boost_power_damage_negative
+Warning: Doubly defined name in dictionary: redesigned_boost_power_speed_positive
+Warning: Doubly defined name in dictionary: redesigned_boost_power_speed_negative
+Warning: Doubly defined name in dictionary: redesigned_damage_cap
+Warning: Doubly defined name in dictionary: redesigned_speed_cap
+Warning: Doubly defined name in dictionary: shot_radius
+Warning: Doubly defined name in dictionary: beam_length
+Warning: Doubly defined name in dictionary: pinpoint
+Warning: Doubly defined name in dictionary: swipe_speed
+Warning: Doubly defined name in dictionary: max_shots
+Warning: Doubly defined name in dictionary: redesigned_double_damage
+Warning: Doubly defined name in dictionary: redesigned_damage_room
+Warning: Doubly defined name in dictionary: redesigned_damage_shot
+Warning: Doubly defined name in dictionary: hull_damage
+Warning: Doubly defined name in dictionary: system_damage
+Warning: Doubly defined name in dictionary: personnel_damage
+Warning: Doubly defined name in dictionary: stun_length
+Warning: Doubly defined name in dictionary: weapon_lockdown
+Warning: Doubly defined name in dictionary: hull_damage_negative
+Warning: Doubly defined name in dictionary: system_damage_negative
+Warning: Doubly defined name in dictionary: personnel_damage_negative
+Warning: Doubly defined name in dictionary: scrap_value
+Warning: Doubly defined name in dictionary: damage_word
+Warning: Doubly defined name in dictionary: crew_scrap_value
+Warning: Doubly defined name in dictionary: drone_speed
+Warning: Doubly defined name in dictionary: defense_drone_reload_speed
+Warning: Doubly defined name in dictionary: defense_drone_projectile_speed
+Warning: Doubly defined name in dictionary: defense_drone_orbit_speed
+Warning: Doubly defined name in dictionary: defense_drone_projectile_target_all
+Warning: Doubly defined name in dictionary: defense_drone_projectile_target_solid
+Warning: Doubly defined name in dictionary: defense_drone_projectile_target_unknown
+Warning: Doubly defined name in dictionary: defense_drone_projectile_target_asteroid
+Warning: Doubly defined name in dictionary: defense_drone_drone_target_solid_projectiles
+Warning: Doubly defined name in dictionary: defense_drone_drone_target_all_projectiles
+Warning: Doubly defined name in dictionary: defense_drone_drone_target_all
+Warning: Doubly defined name in dictionary: defense_drone_drone_target_solid
+Warning: Doubly defined name in dictionary: shield_drone_layers_per_charge
+Warning: Doubly defined name in dictionary: shield_drone_cooldowns
+Warning: Doubly defined name in dictionary: crew_spawn_chance
+Warning: Doubly defined name in dictionary: crew_death_time
+Warning: Doubly defined name in dictionary: crew_death_time_expired
+Warning: Doubly defined name in dictionary: crew_statboost_chance
+Warning: Doubly defined name in dictionary: room_statboost_chance
+Warning: Doubly defined name in dictionary: tip_crew
+Warning: Doubly defined name in dictionary: defense_friendly
+Warning: Doubly defined name in dictionary: defense_enemy
+Warning: Doubly defined name in dictionary: defense_2_friendly
+Warning: Doubly defined name in dictionary: defense_2_enemy
+Warning: Doubly defined name in dictionary: anti_combat_friendly
+Warning: Doubly defined name in dictionary: anti_combat_enemy
+Warning: Doubly defined name in dictionary: defense_asteroid_friendly
+Warning: Doubly defined name in dictionary: defense_asteroid_enemy
+Warning: Doubly defined name in dictionary: defense_solid_friendly
+Warning: Doubly defined name in dictionary: defense_solid_enemy
+Warning: Doubly defined name in dictionary: defense_all_friendly
+Warning: Doubly defined name in dictionary: defense_all_enemy
+Warning: Doubly defined name in dictionary: map_icon_quest
+Warning: Doubly defined name in dictionary: map_icon_repair
+Warning: Doubly defined name in dictionary: store_unavailable
+Warning: Doubly defined name in dictionary: teleporter_instant
+Warning: Doubly defined name in dictionary: clonebay_instant_fullheal
+Warning: Doubly defined name in dictionary: mind_1
+Warning: Doubly defined name in dictionary: mind_2
+Warning: Doubly defined name in dictionary: mind_3
+Warning: Doubly defined name in dictionary: artillery_off
+Warning: Doubly defined name in dictionary: artillery_1
+Warning: Doubly defined name in dictionary: artillery_2
+Warning: Doubly defined name in dictionary: artillery_3
+Warning: Doubly defined name in dictionary: artillery_4
+Warning: Doubly defined name in dictionary: ftl_drive
+Warning: Doubly defined name in dictionary: power_ready
+Warning: Doubly defined name in dictionary: power_not_ready
+Warning: Doubly defined name in dictionary: power_not_ready_charges
+Warning: Doubly defined name in dictionary: power_not_ready_mind_enemy
+Warning: Doubly defined name in dictionary: power_not_ready_generic
+Warning: Doubly defined name in dictionary: power_not_ready_player_ship
+Warning: Doubly defined name in dictionary: power_not_ready_enemy_ship
+Warning: Doubly defined name in dictionary: power_not_ready_enemy_in_room
+Warning: Doubly defined name in dictionary: power_not_ready_friendly_in_room
+Warning: Doubly defined name in dictionary: power_not_ready_whitelist
+Warning: Doubly defined name in dictionary: power_not_ready_enemy_whitelist
+Warning: Doubly defined name in dictionary: power_not_ready_friendly_whitelist
+Warning: Doubly defined name in dictionary: power_not_ready_enemy_blacklist
+Warning: Doubly defined name in dictionary: power_not_ready_friendly_blacklist
+Warning: Doubly defined name in dictionary: power_not_ready_system_in_room
+Warning: Doubly defined name in dictionary: power_not_ready_activated
+Warning: Doubly defined name in dictionary: power_not_ready_ai_disabled
+Warning: Doubly defined name in dictionary: power_not_ready_has_clonebay
+Warning: Doubly defined name in dictionary: power_not_ready_out_of_combat
+Warning: Doubly defined name in dictionary: power_not_ready_in_combat
+Warning: Doubly defined name in dictionary: power_not_ready_system
+Warning: Doubly defined name in dictionary: power_not_ready_system_functional
+Warning: Doubly defined name in dictionary: power_not_ready_min_health
+Warning: Doubly defined name in dictionary: power_not_ready_max_health
+Warning: Doubly defined name in dictionary: power_not_ready_system_damaged
+Warning: Doubly defined name in dictionary: power_not_ready_mind_enemy
+Warning: Doubly defined name in dictionary: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary: power_not_ready_charges
+Warning: Doubly defined name in dictionary: power_not_ready_burning
+Warning: Doubly defined name in dictionary: power_not_ready_suffocating
+Warning: Doubly defined name in dictionary: power_not_ready_mind
+Warning: Doubly defined name in dictionary: power_not_ready_stunned
+Warning: Doubly defined name in dictionary: power_not_ready_repairing
+Warning: Doubly defined name in dictionary: power_not_ready_repairing_system
+Warning: Doubly defined name in dictionary: power_not_ready_repairing_breach
+Warning: Doubly defined name in dictionary: power_not_ready_fighting
+Warning: Doubly defined name in dictionary: power_not_ready_sabotaging
+Warning: Doubly defined name in dictionary: power_not_ready_shooting
+Warning: Doubly defined name in dictionary: power_not_ready_moving
+Warning: Doubly defined name in dictionary: power_not_ready_idle
+Warning: Doubly defined name in dictionary: power_not_ready_manning
+Warning: Doubly defined name in dictionary: power_not_ready_firefighting
+Warning: Doubly defined name in dictionary: power_not_ready_dying
+Warning: Doubly defined name in dictionary: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary: power_not_ready_silenced
+Warning: Doubly defined name in dictionary: power_not_ready_burning_false
+Warning: Doubly defined name in dictionary: power_not_ready_suffocating_false
+Warning: Doubly defined name in dictionary: power_not_ready_mind_false
+Warning: Doubly defined name in dictionary: power_not_ready_stunned_false
+Warning: Doubly defined name in dictionary: power_not_ready_repairing_false
+Warning: Doubly defined name in dictionary: power_not_ready_repairing_system_false
+Warning: Doubly defined name in dictionary: power_not_ready_repairing_breach_false
+Warning: Doubly defined name in dictionary: power_not_ready_fighting_false
+Warning: Doubly defined name in dictionary: power_not_ready_sabotaging_false
+Warning: Doubly defined name in dictionary: power_not_ready_shooting_false
+Warning: Doubly defined name in dictionary: power_not_ready_moving_false
+Warning: Doubly defined name in dictionary: power_not_ready_idle_false
+Warning: Doubly defined name in dictionary: power_not_ready_manning_false
+Warning: Doubly defined name in dictionary: power_not_ready_firefighting_false
+Warning: Doubly defined name in dictionary: power_not_ready_dying_false
+Warning: Doubly defined name in dictionary: power_not_ready_teleporting_false
+Warning: Doubly defined name in dictionary: advanced_health_tooltip
+Warning: Doubly defined name in dictionary: crew_stun_time
+Warning: Doubly defined name in dictionary: hotkey_lockdown
+Warning: Doubly defined name in dictionary: weapon_cooldown_negative
+Warning: Doubly defined name in dictionary: type_a
+Warning: Doubly defined name in dictionary: type_b
+Warning: Doubly defined name in dictionary: type_c
+Warning: Doubly defined name in dictionary: typebutton_type_a
+Warning: Doubly defined name in dictionary: typebutton_type_b
+Warning: Doubly defined name in dictionary: typebutton_type_c
+Warning: Doubly defined name in dictionary: warning_ftl_charging
+Warning: Doubly defined name in dictionary: warning_ftl_delayed
+Warning: Doubly defined name in dictionary: warning_ftl_imminent
+Warning: Doubly defined name in dictionary: no_time_sector
+Warning: Doubly defined name in dictionary: alt_unlock_crystal
+Warning: Doubly defined name in dictionary: nameless_one
+Warning: Doubly defined name in dictionary: warning_environment_danger
+Warning: Doubly defined name in dictionary: warning_pds_allies
+Warning: Doubly defined name in dictionary: warning_pds_all
+Warning: Doubly defined name in dictionary: open_options
+Warning: Doubly defined name in dictionary: augment_no_effect
+Warning: Doubly defined name in dictionary: no_type_c
+Warning: Doubly defined name in dictionary: hangar_achievements_title_default
+Warning: Doubly defined name in dictionary: hangar_achievements_title_custom
+Warning: Doubly defined name in dictionary: hangar_achievements_title_filter
+Warning: Doubly defined name in dictionary: hangar_no_ship_achievements
+Warning: Doubly defined name in dictionary: victory_ach
+Warning: Doubly defined name in dictionary: easy_button
+Warning: Doubly defined name in dictionary: easy_title
+Warning: Doubly defined name in dictionary: easy_text
+Warning: Doubly defined name in dictionary: normal_button
+Warning: Doubly defined name in dictionary: normal_title
+Warning: Doubly defined name in dictionary: normal_text
+Warning: Doubly defined name in dictionary: hard_button
+Warning: Doubly defined name in dictionary: hard_title
+Warning: Doubly defined name in dictionary: hard_text
+Warning: Doubly defined name in dictionary: hotkey_speed
+Warning: Doubly defined name in dictionary: hotkey_console
+Warning: Doubly defined name in dictionary: hotkey_info
+Warning: Doubly defined name in dictionary: tooltip_more_info
+Warning: Doubly defined name in dictionary: discord_main_menu
+Warning: Doubly defined name in dictionary: discord_hangar
+Warning: Doubly defined name in dictionary: discord_dying
+Warning: Doubly defined name in dictionary: discord_exploring
+Warning: Doubly defined name in dictionary: discord_battle
+Warning: Doubly defined name in dictionary: discord_battle_boss
+Warning: Doubly defined name in dictionary: discord_sector
+Warning: Doubly defined name in dictionary: discord_ship
+Warning: Doubly defined name in dictionary: discord_playing_modded
+Warning: Doubly defined name in dictionary: discord_playing_vanilla
+Warning: Doubly defined name in dictionary: discord_victory
+Warning: Doubly defined name in dictionary: discord_dead
+Warning: Doubly defined name in dictionary: discord_mod
+Warning: Doubly defined name in dictionary: window_title
+Warning: Doubly defined name in dictionary: version
+Warning: Doubly defined name in dictionary: gameover_title_gameover
+Warning: Doubly defined name in dictionary: gameover_title_victory
+Warning: Doubly defined name in dictionary: sector_civilian
+Warning: Doubly defined name in dictionary: sector_hostile
+Warning: Doubly defined name in dictionary: sector_nebula
+Warning: Doubly defined name in dictionary: sector_unknown
+Warning: Doubly defined name in dictionary: sector_legend_civilian
+Warning: Doubly defined name in dictionary: sector_legend_hostile
+Warning: Doubly defined name in dictionary: sector_legend_nebula
+Warning: Doubly defined name in dictionary: seed_prompt
+Warning: Doubly defined name in dictionary: menu_status_seed
+Warning: Doubly defined name in dictionary: unlocks_disabled
+Warning: Doubly defined name in dictionary: transfer_save_dialog
+Warning: Doubly defined name in dictionary: hotkey_aim_artillery1
+Warning: Doubly defined name in dictionary: hotkey_aim_artillery2
+Warning: Doubly defined name in dictionary: hotkey_aim_artillery3
+Warning: Doubly defined name in dictionary: hotkey_aim_artillery4
+Warning: Doubly defined name in dictionary: hotkey_weapon1
+Warning: Doubly defined name in dictionary: hotkey_weapon2
+Warning: Doubly defined name in dictionary: hotkey_weapon3
+Warning: Doubly defined name in dictionary: hotkey_weapon4
+Warning: Doubly defined name in dictionary: hotkey_drone1
+Warning: Doubly defined name in dictionary: hotkey_drone2
+Warning: Doubly defined name in dictionary: hotkey_drone3
+Warning: Doubly defined name in dictionary: hotkey_drone4
+Warning: Doubly defined name in dictionary: hotkey_drone5
+Warning: Doubly defined name in dictionary: hotkey_drone6
+Warning: Doubly defined name in dictionary: hotkey_speed
+Warning: Doubly defined name in dictionary: hotkey_console
+Warning: Doubly defined name in dictionary: hotkey_info
+Warning: Doubly defined name in dictionary: hotkey_temporal
+Warning: Doubly defined name in dictionary: hotkey_un_temporal
+Warning: Doubly defined name in dictionary: hotkey_temporal_speed
+Warning: Doubly defined name in dictionary: hotkey_temporal_slow
+Warning: Doubly defined name in dictionary: records_heading
+Warning: Doubly defined name in dictionary: crew_heading
+Warning: Doubly defined name in dictionary: stats_heading
+Warning: Doubly defined name in dictionary: total_heading
+Warning: Doubly defined name in dictionary: progression_heading
+Warning: Doubly defined name in dictionary: distance_heading
+Warning: Doubly defined name in dictionary: skill_heading
+Warning: Doubly defined name in dictionary: shot_limit
+Warning: Doubly defined name in dictionary: shots_remaining
+Warning: Doubly defined name in dictionary: max_augments
+Warning: Doubly defined name in dictionary: warning_shot_limit
+Warning: Doubly defined name in dictionary: hangar_advanced_title
+Warning: Doubly defined name in dictionary: advanced_on_button
+Warning: Doubly defined name in dictionary: advanced_off_button
+Warning: Doubly defined name in dictionary: advanced_on_title
+Warning: Doubly defined name in dictionary: advanced_off_title
+Warning: Doubly defined name in dictionary: advanced_on_text
+Warning: Doubly defined name in dictionary: advanced_off_text
+Warning: Doubly defined name in dictionary: credit_victory
+Warning: Doubly defined name in dictionary: crewlist_comma
+Warning: Doubly defined name in dictionary: crewlist_and
+Warning: Doubly defined name in dictionary: crewlist_more
+Warning: Doubly defined name in dictionary: thank_ship
+Warning: Doubly defined name in dictionary: thank_ai
+Warning: Doubly defined name in dictionary: thank_crew
+Warning: Doubly defined name in dictionary: game_from
+Warning: Doubly defined name in dictionary: created_by
+Warning: Doubly defined name in dictionary: writing_by
+Warning: Doubly defined name in dictionary: music_by
+Warning: Doubly defined name in dictionary: credits_hyperspace_project
+Warning: Doubly defined name in dictionary: credits_hyperspace_developed_by
+Warning: Doubly defined name in dictionary: credits_hyperspace_developed_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_art
+Warning: Doubly defined name in dictionary: credits_hyperspace_art_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_contributors
+Warning: Doubly defined name in dictionary: credits_hyperspace_contributors_names
+Warning: Doubly defined name in dictionary: kickstarter
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_fr
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_fr_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_it
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_it_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_de
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_de_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_es
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_es_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_pl
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_pl_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_pt_BR
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_pt_BR_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_ru
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_ru_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_zn_Hans
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_zn_Hans_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_ja
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_ja_names
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_ko
+Warning: Doubly defined name in dictionary: credits_hyperspace_loc_ko_names
+Warning: Doubly defined name in dictionary: addon_hover_trc
+Warning: Doubly defined name in dictionary for language zh-Hans: power_not_ready_teleporting
+Warning: Doubly defined name in dictionary for language zh-Hans: hotkey_weapon1
+Warning: Doubly defined name in dictionary for language zh-Hans: hotkey_weapon2
+Warning: Doubly defined name in dictionary for language zh-Hans: hotkey_weapon3
+Warning: Doubly defined name in dictionary for language zh-Hans: hotkey_weapon4
+Warning: Doubly defined name in dictionary for language zh-Hans: hotkey_drone1
+Warning: Doubly defined name in dictionary for language zh-Hans: hotkey_drone2
+Warning: Doubly defined name in dictionary for language zh-Hans: hotkey_drone3
+Warning: Doubly defined name in dictionary for language zh-Hans: max_augments
+Warning: Doubly defined name in dictionary: tutorial_continue
+Initializing Video
+Video: 1920x1080, fullscreen
+Video Initialized
+Renderer: OpenGL version 4.6 (GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.5)
+Creating FBO...
+SteamAPI_Init() failed.
+Starting audio library...
+Audio Initialized!
+ftl.dat scan: overhaul mod: detected
+Couldn't find in dictionary: 
+Couldn't find in dictionary: Don't underestimate Ivar.
+Couldn't find in dictionary: Don't underestimate Ivar.
+Couldn't find in dictionary: Your ship will remain a part of this moon's surface until another, equally stupid traveler displaces it.
+ERROR: Repeated Event Name! Name: FAKE_STORE_BROWSE_1
+Choice for REBEL_DEFECTOR_REJECT_MV 5785 does not have an event
+Max is smaller than min: STARGROVE_EXIT_TUCO 8753
+Filling in default dead crew text -- You might want to fix that
+Couldn't find in dictionary: The galaxy is completely unrecognizable now.
+Couldn't find in dictionary: The galaxy is now a slightly worse place thanks to you.
+Couldn't find in dictionary: The galaxy is now a slightly worse place thanks to you.
+Couldn't find in dictionary: This reality was destroyed, instantaneously erasing anyone and everyone inside.
+Couldn't find in dictionary: This reality was destroyed, instantaneously erasing anyone and everyone inside.
+Couldn't find in dictionary: What fun, what fun! And now your run is won!
+Couldn't find in dictionary: If an unlock is what you need, then do not use a preset seed!
+Couldn't find in dictionary: This reality was destroyed, instantaneously erasing anyone and everyone inside.
+Couldn't find in dictionary: What fun, what fun! And now your run is won!
+Couldn't find in dictionary: Your vessel is lost amongst the smiling abyss, ensuring eternal darkness upon the Multiverse.
+Couldn't find in dictionary: She is no more. Enjoy your retirement, Renegade.
+Couldn't find in dictionary: Your memories were erased, and never again did you travel the Multiverse.
+Couldn't find in dictionary: Your ship crumbles under the might of Prime, and with it dies the secrets discovered on your journey.
+Couldn't find in dictionary: :)
+Couldn't find in dictionary: Your legacy will be remembered.
+Couldn't find in dictionary: Your legacy will be remembered.
+Couldn't find in dictionary: Your legacy will be remembered.
+Couldn't find in dictionary: Your legacy will be remembered.
+Couldn't find in dictionary: There was a Triple headed Planet Eating Snake Monster.
+Couldn't find in dictionary: This is not the victory you hoped for, but it's one nonetheless.
+Couldn't find in dictionary: This is not the victory you hoped for, but it's one nonetheless.
+Couldn't find in dictionary: This is not the victory you hoped for, but it's one nonetheless.
+Couldn't find in dictionary: This is not the victory you hoped for, but it's one nonetheless.
+Couldn't find in dictionary: Universe 0 has been destroyed. All is lost.
+Couldn't find in dictionary: Your victory will echo through the Multiverse for all time.
+Couldn't find in dictionary: Your victory will echo through the Multiverse for all time.
+ERROR: Repeated Event Name! Name: GUARD_MIND_AFFECTING_FAILED_MORALITY
+Couldn't find in dictionary: You hear the triumphant celebrations of your archnemesis, finally victorious over you. Beyatch.
+Couldn't find in dictionary: Your fate wassss sssealed the moment you firssst thought you could win, sssstranger.
+Couldn't find in dictionary: Your fate wassss sssealed the moment you firssst thought you could win, sssstranger.
+Couldn't find in dictionary: Looks like you're now a permanent resident of the Lost Suns' station... but at least they enjoyed your display.
+Couldn't find in dictionary: Nice
+Initializing animations...
+Unrecognized node in data/animations.xml
+Animations Initialized!
+Loading Ship Blueprints....
+Blueprints Loaded!
+ERROR: Repeated Event Name! Name: CHARACTER_TEST
+ERROR: Repeated Event Name! Name: STALEMATE_SURRENDER
+ERROR: Repeated Event Name! Name: TUTORIAL_START
+ERROR: Repeated Event Name! Name: FUEL_ESCAPE_PULSAR
+ERROR: Repeated Event Name! Name: FUEL_ESCAPE_PDS
+ERROR: Repeated Event Name! Name: FUEL_ESCAPE_FLEET
+ERROR: Repeated Event Name! Name: REBEL_PULSAR
+ERROR: Repeated Event Name! Name: PIRATE_PULSAR
+ERROR: Repeated Event Name! Name: REBEL_PDS
+ERROR: Repeated Event Name! Name: REBEL_AUTO_PDS
+Initializing Sound Data....
+Generating world...
+Loading achievements...
+Fetching 2 on_load callbacks
+Loading score file...
+Something went wrong in saving the profile!
+No previous crash detected
+Running Game!
+Warning: <FTL> not found in data/mup_mvkestrel_a.xml, adding wrapper tag
+Warning: <FTL> not found in data/mup_mvstealth_a.xml, adding wrapper tag
+CreateLocation - LocationEvent Seen, name: START_BEACON
+Fetching 3 on_game_event callbacks for START_BEACON
+UpdateLocation - LocationEvent Seen, name: START_BEACON_REAL
+Fetching 0 on_game_event callbacks for START_BEACON_REAL
+Fetching 8 on_init callbacks
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: START_BEACON_CONFIGURE
+Fetching 0 on_game_event callbacks for START_BEACON_CONFIGURE
+UpdateLocation - LocationEvent Seen, name: START_BEACON_CONFIGURE_2
+Fetching 0 on_game_event callbacks for START_BEACON_CONFIGURE_2
+UpdateLocation - LocationEvent Seen, name: START_BEACON_PRESELECT
+Fetching 0 on_game_event callbacks for START_BEACON_PRESELECT
+UpdateLocation - LocationEvent Seen, name: LIGHTSPEED_DROPPOINT
+Fetching 0 on_game_event callbacks for LIGHTSPEED_DROPPOINT
+UpdateLocation - LocationEvent Seen, name: START_BEACON_PREP_LOAD
+Fetching 0 on_game_event callbacks for START_BEACON_PREP_LOAD
+UpdateLocation - LocationEvent Seen, name: START_BEACON_NORMAL
+Fetching 0 on_game_event callbacks for START_BEACON_NORMAL
+UpdateLocation - LocationEvent Seen, name: START_BEACON_PREP
+Fetching 0 on_game_event callbacks for START_BEACON_PREP
+UpdateLocation - LocationEvent Seen, name: START_BEACON_PREP_OPTIONS
+Fetching 0 on_game_event callbacks for START_BEACON_PREP_OPTIONS
+UpdateLocation - LocationEvent Seen, name: START_BEACON_PREP_OPTIONS 26
+Fetching 0 on_game_event callbacks for START_BEACON_PREP_OPTIONS 26
+UpdateLocation - LocationEvent Seen, name: START_BEACON_EXPLAIN_LOAD
+Fetching 0 on_game_event callbacks for START_BEACON_EXPLAIN_LOAD
+UpdateLocation - LocationEvent Seen, name: START_BEACON_BOARDING
+Fetching 0 on_game_event callbacks for START_BEACON_BOARDING
+UpdateLocation - LocationEvent Seen, name: START_BEACON_EXPLAIN
+Fetching 0 on_game_event callbacks for START_BEACON_EXPLAIN
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK
+Fetching 1 on_game_event callbacks for STORAGE_CHECK
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_REAL
+Fetching 0 on_game_event callbacks for STORAGE_CHECK_REAL
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_JOB
+Fetching 0 on_game_event callbacks for STORAGE_CHECK_JOB
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_JOB_SALVAGE
+Fetching 0 on_game_event callbacks for STORAGE_CHECK_JOB_SALVAGE
+UpdateLocation - LocationEvent Seen, name: SALVAGE_DEFAULT_COLONY
+Fetching 0 on_game_event callbacks for SALVAGE_DEFAULT_COLONY
+UpdateLocation - LocationEvent Seen, name: SALVAGE_DEFAULT_COLONY_VISIT 14248
+Fetching 0 on_game_event callbacks for SALVAGE_DEFAULT_COLONY_VISIT 14248
+UpdateLocation - LocationEvent Seen, name: THE_JUDGES_VARIABLE_CLEAR
+Fetching 0 on_game_event callbacks for THE_JUDGES_VARIABLE_CLEAR
+Something went wrong in saving the profile!
+CreateLocation - LocationEvent Seen, name: DROPPOINT_CRAZYZOLTAN
+Fetching 0 on_game_event callbacks for DROPPOINT_CRAZYZOLTAN
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_CRAZYZOLTAN 225
+Fetching 0 on_game_event callbacks for DROPPOINT_CRAZYZOLTAN 225
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK
+Fetching 1 on_game_event callbacks for STORAGE_CHECK
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_REAL
+Fetching 0 on_game_event callbacks for STORAGE_CHECK_REAL
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_REAL 15780
+Fetching 0 on_game_event callbacks for STORAGE_CHECK_REAL 15780
+Something went wrong in saving the profile!
+CreateLocation - LocationEvent Seen, name: DROPPOINT_PROTESTORS
+Fetching 0 on_game_event callbacks for DROPPOINT_PROTESTORS
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_PROTESTORS 214
+Fetching 0 on_game_event callbacks for DROPPOINT_PROTESTORS 214
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_PROTESTORS 214 215
+Fetching 0 on_game_event callbacks for DROPPOINT_PROTESTORS 214 215
+Something went wrong in saving the profile!
+CreateLocation - LocationEvent Seen, name: DROPPOINT_SKETCHY_UPGRADES
+Fetching 0 on_game_event callbacks for DROPPOINT_SKETCHY_UPGRADES
+Warning: <FTL> not found in data/mu_mvrebel_explorer.xml, adding wrapper tag
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_SKETCHY_UPGRADES 157
+Fetching 0 on_game_event callbacks for DROPPOINT_SKETCHY_UPGRADES 157
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_SKETCHY_UPGRADES 157 158
+Fetching 0 on_game_event callbacks for DROPPOINT_SKETCHY_UPGRADES 157 158
+Something went wrong in saving the profile!
+Something went wrong in saving the profile!
+Something went wrong in saving the profile!
+{
+  "target_file": "/home/darrel/Projects/ironseal/.ftl-sandbox/xdg/FasterThanLight/hs_mv_continue.sav",
+  "game_exit_code": 0,
+  "initial_seq": 1,
+  "final_seq": 10,
+  "final_ctr": 10,
+  "autosaves_sealed": 9,
+  "permadeath": false,
+  "events": [
+    {
+      "timestamp": "2026-12-06T19:22:26.683019221+07:00",
+      "kind": "autosave",
+      "seq": 2,
+      "ctr": 2,
+      "payload_bytes": 16992,
+      "epoch_incremented": true,
+      "save_latency_ms": 9.908262
+    },
+    {
+      "timestamp": "2026-12-06T19:22:34.283518444+07:00",
+      "kind": "autosave",
+      "seq": 3,
+      "ctr": 3,
+      "payload_bytes": 17551,
+      "epoch_incremented": true,
+      "save_latency_ms": 10.383701
+    },
+    {
+      "timestamp": "2026-12-06T19:22:43.38599348+07:00",
+      "kind": "autosave",
+      "seq": 4,
+      "ctr": 4,
+      "payload_bytes": 17871,
+      "epoch_incremented": true,
+      "save_latency_ms": 12.234166
+    },
+    {
+      "timestamp": "2026-12-06T19:22:47.303842002+07:00",
+      "kind": "autosave",
+      "seq": 5,
+      "ctr": 5,
+      "payload_bytes": 17591,
+      "epoch_incremented": true,
+      "save_latency_ms": 10.982232
+    },
+    {
+      "timestamp": "2026-12-06T19:23:04.486177966+07:00",
+      "kind": "autosave",
+      "seq": 6,
+      "ctr": 6,
+      "payload_bytes": 17796,
+      "epoch_incremented": true,
+      "save_latency_ms": 12.440318
+    },
+    {
+      "timestamp": "2026-12-06T19:23:06.302759787+07:00",
+      "kind": "autosave",
+      "seq": 7,
+      "ctr": 7,
+      "payload_bytes": 17649,
+      "epoch_incremented": true,
+      "save_latency_ms": 9.744989
+    },
+    {
+      "timestamp": "2026-12-06T19:23:22.345407163+07:00",
+      "kind": "autosave",
+      "seq": 8,
+      "ctr": 8,
+      "payload_bytes": 20375,
+      "epoch_incremented": true,
+      "save_latency_ms": 11.77833
+    },
+    {
+      "timestamp": "2026-12-06T19:23:24.726505792+07:00",
+      "kind": "autosave",
+      "seq": 9,
+      "ctr": 9,
+      "payload_bytes": 20425,
+      "epoch_incremented": true,
+      "save_latency_ms": 13.645708
+    },
+    {
+      "timestamp": "2026-12-06T19:23:26.365184784+07:00",
+      "kind": "autosave",
+      "seq": 10,
+      "ctr": 10,
+      "payload_bytes": 20425,
+      "epoch_incremented": true,
+      "save_latency_ms": 11.578469
+    }
+  ]
+}

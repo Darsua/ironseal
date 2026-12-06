@@ -1,0 +1,489 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{placeins}
+
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setcounter{topnumber}{1}
+\setcounter{bottomnumber}{1}
+\setcounter{totalnumber}{2}
+\setcounter{dbltopnumber}{1}
+\renewcommand{\topfraction}{0.55}
+\renewcommand{\bottomfraction}{0.45}
+\renewcommand{\dbltopfraction}{0.65}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.75}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{Rollback-Resistant Save-File Protection for Ironman-Mode Games Using AEAD, Hash Chains, and TPM 2.0 Monotonic Counters}
+
+\author{\IEEEauthorblockN{Darrel Adinarya Sunanda (13523061)}
+\IEEEauthorblockA{\textit{Informatics Study Program, School of Electrical Engineering and Informatics (STEI)} \\
+\textit{Institut Teknologi Bandung (ITB)}\\
+Bandung, Indonesia \\
+13523061@std.stei.itb.ac.id, darrelyanuar@gmail.com}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+``Ironman'' and permadeath modes in single-player games rely on a single continuously overwritten save file so that player decisions remain irreversible. Encrypting or authenticating that save file locally prevents tampering and state inspection, yet offers no defense against filesystem rollback (\emph{save-scumming}): a player can copy a valid ciphertext before a risky encounter and restore it after losing. Commercial titles typically avoid this problem by keeping save state on remote servers, which breaks offline play. This paper presents IronSeal, an offline save-file protection system built on Authenticated Encryption with Associated Data (AEAD), keyed SHA-256 hash chains, and Trusted Platform Module (TPM) 2.0 Non-Volatile (NV) monotonic counters. Rather than unsealing a static key and comparing counter values in application code, IronSeal seals per-epoch keys under a compound TPM authorization policy (\texttt{PolicyNV} $\land$ \texttt{PolicyAuthValue} with \texttt{UserWithAuth=false}), so rolled-back saves cannot be decrypted by the TPM hardware once the counter advances. To avoid locking out legitimate players after a power cut or crash mid-save, IronSeal uses a write-ahead two-slot commit protocol paired with a fixed-record write-ahead log (WAL) and torn-tail recovery. For unmodified commercial games, a Linux \texttt{inotify} wrapper intercepts autosaves and seals permadeath tombstones when a game deletes its save file upon failure. We implement IronSeal in Go and evaluate it across five benchmark suites using both \texttt{swtpm} and a physical Intel Tiger Lake PTT hardware fTPM (\texttt{/dev/tpmrm0}), plus a live case study wrapping \emph{FTL: Faster Than Light}. Our experiments confirm 9/9 security and crash-recovery checks, a constant 535--547~B envelope overhead, and a 108$\times$--488$\times$ latency gap between \texttt{swtpm} and real hardware (67.7~ms median \texttt{NV\_Increment} and 58.1~ms \texttt{PolicyNV} sealing on Intel PTT versus 0.14~ms and 0.54~ms on \texttt{swtpm}). These hardware numbers motivate IronSeal's configurable epoch cadence $K$, which trades a bounded intra-epoch rollback window for frame-budget compatibility and NV flash endurance.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Authenticated Encryption (AEAD), Hash Chains, TPM 2.0, Monotonic Counters, PolicyNV, Rollback Protection, Ironman Games.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Ironman and permadeath modes appear across strategy and roguelike titles such as \emph{XCOM}, \emph{Crusader Kings}, \emph{NetHack}, and \emph{FTL: Faster Than Light}. The rule is simple: the game maintains a single active save file, updates it on every turn or map transition, and deletes it when the player fails. In practice, local filesystems undermine this rule. Any player with read and write access to their save directory can copy the save file before a difficult fight and paste the backup back if things go badly, a habit commonly called \emph{save-scumming}.
+
+Adding local encryption and message authentication does not solve rollback. Encrypting a save file with AES-256-GCM~\cite{nist80038d} or ChaCha20-Poly1305~\cite{rfc8439} hides internal game state (such as RNG seeds and unexplored maps) and stops hex-editing, but both an older ciphertext $C_t$ and a newer ciphertext $C_{t+1}$ remain authentic under the same key. Keeping a sequence counter or hash chain on disk suffers from the same flaw: an attacker who controls the directory can roll back the save file and the local log together. Moving save storage to an authoritative server closes the loophole, at the cost of requiring a constant internet connection for a single-player game and tying long-term playability to server uptime.
+
+Desktop and laptop PCs now ship almost universally with Trusted Platform Module (TPM) 2.0 hardware, either as discrete chips (dTPMs) or firmware implementations (Intel PTT and AMD fTPM)~\cite{tcgtpm2}. TPM 2.0 provides 64-bit Non-Volatile (NV) monotonic counters that can only increase and hardware-backed key sealing. Even so, wiring a TPM counter into a save-file format involves four subtle engineering problems that break naive designs:
+\begin{enumerate}
+    \item If the game unseals a static key unconditionally and checks \texttt{header.ctr == tpm\_ctr} in software, patching a single branch in the executable lets an attacker decrypt old saves anyway.
+    \item If power fails or the process is killed between \texttt{TPM2\_NV\_Increment} and the filesystem \texttt{rename}, the TPM counter sits one step ahead of the committed save file, locking an honest player out of their campaign.
+    \item Real TPM NV flash is slow (tens of milliseconds per write) and wears out after roughly $10^5$--$10^6$ write cycles~\cite{parno2011memoir}, so incrementing the hardware counter on every autosave can cause visible frame hitches and premature wear.
+    \item Real Ironman games like \emph{FTL} enforce permadeath by \emph{deleting} the save file on ship destruction. A wrapper that only reacts to file writes misses deletion events and leaves the pre-death backup replayable.
+\end{enumerate}
+
+In this work, we design, build, and benchmark IronSeal, an offline save-file protection framework written in Go. IronSeal seals fresh per-epoch keys under the TPM Storage Root Key (SRK) using the compound policy \texttt{PolicyNV(NV == c)} $\land$ \texttt{PolicyAuthValue} with \texttt{UserWithAuth=false} and bidirectional SRK-salted AES-128-CFB parameter encryption (\texttt{EncryptIn}/\texttt{EncryptOut}). Because the TPM evaluates the counter comparison before releasing the epoch key, stale saves remain undecryptable inside hardware even if the host binary is patched. To handle mid-save crashes without opening a rollback window, we pair a write-ahead two-slot commit protocol (\texttt{save.pending} $\to$ \texttt{NV\_Increment} $\to$ \texttt{save.current}) with a fixed-record SHA-256 hash chain (\texttt{chain.log}) that commits to plaintext via keyed HMAC rather than raw hashes. A configurable epoch cadence $K$ lets developers amortize hardware NV writes across turns while still supporting immediate \texttt{ForceCheckpoint} commits, offline completion proofs via restricted-AK \texttt{TPM2\_NV\_Certify}, and a Linux \texttt{inotify} wrapper that seals permadeath tombstones on save deletion.
+
+We test the implementation against both the \texttt{swtpm} emulator and a physical Intel Tiger Lake PTT fTPM (\texttt{/dev/tpmrm0}), and validate drop-in operation on an unmodified installation of \emph{FTL: Faster Than Light}.
+
+\section{Background and Related Work}
+
+\subsection{AEAD, Key Derivation, and Hash Chains}
+Authenticated Encryption with Associated Data (AEAD) combines confidentiality and integrity in a single primitive, authenticating plaintext metadata (associated data, or AAD) alongside the ciphertext. AES-256-GCM~\cite{nist80038d} reaches multi-gigabyte-per-second throughput on modern x86 CPUs via AES-NI and PCLMULQDQ instructions, but its 96-bit nonce leaves little margin for accidental reuse, which breaks both confidentiality and GHASH authentication. XChaCha20-Poly1305~\cite{rfc8439,draftxchacha} extends the nonce to 192 bits using HChaCha20 so random nonces from a CSPRNG are safe without state tracking, while remaining fast in pure software. Deriving a dedicated encryption key and HMAC key~\cite{rfc2104} per sequence number via HKDF-SHA256~\cite{rfc5869} further isolates every save operation.
+
+Cryptographic hash chains~\cite{fips1804} bind a sequence of states together by feeding each digest $H_{i-1}$ into the next step $H_i = \text{SHA-256}(\dots \parallel H_{i-1} \parallel C_i)$, providing forward-tamper-evident history similar to forward-secure audit logs~\cite{bellare2003forward}. On an untrusted local disk, however, a hash chain cannot resist a coordinated rollback that restores both the data file and an older copy of the chain together.
+
+\subsection{TPM 2.0 Monotonic Counters and State Continuity}
+In TPM 2.0, monotonic counters are NV memory spaces defined via \texttt{TPM2\_NV\_DefineSpace} with the \texttt{TPM\_NT\_COUNTER} type attribute~\cite{tcgtpm2,arthur2015tpm}. Each counter holds an 8-byte unsigned integer that can only advance via \texttt{TPM2\_NV\_Increment}. Two TPM 2.0 specification rules make NV counters resistant to local reset attempts. First, the TPM maintains a persistent internal high-water mark (\texttt{maxCount}) across NV index deletions: if an owner deletes a counter with \texttt{TPM2\_NV\_UndefineSpace} and defines a new one at the same handle, its first increment initializes the counter to $\text{maxCount} + 1$, never back to zero. Second, clearing \texttt{maxCount} requires \texttt{TPM2\_Clear}, which regenerates the Storage Primary Seed (SPS) and invalidates the Storage Root Key (SRK), permanently destroying access to any keys sealed under that SRK.
+
+TPM 2.0 also supports policy-based sealing through \texttt{PolicyNV}, which compares the contents of an NV index against a caller-supplied operand inside the TPM before allowing \texttt{TPM2\_Unseal}, and hardware attestation via \texttt{TPM2\_NV\_Certify}, which signs the NV index value and caller-supplied \texttt{qualifyingData} using a TPM-resident restricted signing key~\cite{tcgtpm2}.
+
+State continuity for protected storage has been studied extensively in systems security. Memoir~\cite{parno2011memoir} uses a TPM NV index to maintain a tamper-evident history summary across crashes, highlighting hardware TPM NV latency and wear limits. Ariadne~\cite{strackx2016ariadne} minimizes NV writes to a single monotonic counter increment per state update to reduce wear on Intel SGX counters. ROTE~\cite{matetic2017rote} replaces slow local NV counters with distributed counter quorums across multiple enclaves. IronSeal builds on these state-continuity principles for a different setting: strictly offline single-player games on consumer PCs. Specifically, IronSeal couples \texttt{PolicyNV} per-epoch hardware key invalidation with keyed hash-chain commitments (so audit logs never leak low-entropy game states) and adds an \texttt{inotify}-based tombstone mechanism for games that signal permadeath by unlinking their save file.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig0_architecture.pdf}
+\vspace{-4pt}
+\caption{IronSeal system architecture and write-ahead two-slot commit flow across the untrusted player save directory, the \texttt{root:tss} broker boundary, and TPM 2.0 hardware. Steps 1--4 illustrate an epoch-boundary commit ($c \to c+1$); intra-epoch saves skip Steps 1 and 3.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Threat Model and Security Goals}
+
+\subsection{Adversary Capabilities and Trust Boundary}
+We evaluate IronSeal under Kerckhoffs's principle, assuming the adversary has full access to IronSeal's source code, binary formats, and algorithms. Table~\ref{tab:threats} classifies the three adversary tiers considered in our design and evaluation.
+
+\begin{table}[t]
+\centering
+\caption{Adversary Tiers, Capabilities, and IronSeal Defenses}
+\label{tab:threats}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}l L L@{}}
+\toprule
+\textbf{Tier} & \textbf{Adversary Capabilities} & \textbf{Primary Defense} \\
+\midrule
+Tier 1 & Read/write/copy/delete/hex-edit \texttt{saveDir}; clock skew; \texttt{SIGKILL} or power loss mid-save. & AEAD, keyed hash chain, write-ahead two-slot commit, and NV counter. \\
+Tier 2 & Tier~1 plus binary patching of the game or verifier to skip SW counter checks. & \texttt{PolicyNV} $\land$ \texttt{PolicyAuthValue} with \texttt{UserWithAuth=false}. \\
+Tier 3 & TPM Owner auth (\texttt{NV\_Undefine}, \texttt{TPM2\_Clear}) or passive SPI/LPC bus sniffing. & TPM \texttt{maxCount}, SPS/SRK rotation, and \texttt{EncryptIn}/\texttt{EncryptOut}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+IronSeal relies on OS-level privilege separation matching standard Linux TPM permissions. On Linux, the kernel TPM resource manager \texttt{/dev/tpmrm0} is owned by \texttt{root:tss} (\texttt{0660}), denying raw TPM command access to unprivileged user accounts. IronSeal mirrors this boundary by splitting storage into the untrusted player save directory (\texttt{saveDir}) and a restricted broker directory (\texttt{brokerDir}, mode \texttt{0700}) that holds the campaign authorization secrets (\texttt{nv\_auth}, \texttt{camp\_auth}, \texttt{ak\_auth}) and mediates all TPM operations. If a local user escalates to full \texttt{root} and attaches a debugger (\texttt{ptrace}) to the live game process, they can inspect or modify game state directly in RAM without touching save files; defending against live-RAM cheating or physical TPM decapping is outside the scope of offline save-file protection.
+
+\subsection{Security Goals}
+Under this threat model, IronSeal aims to satisfy five properties:
+\begin{enumerate}
+    \item \emph{Confidentiality (G1):} Save envelopes and audit logs leak no game state offline (preventing RNG seed or map scouting), and secret keys never cross the TPM bus in plaintext.
+    \item \emph{Integrity and Authenticity (G2):} Bit-flips, header edits, parameter downgrades (such as widening $K$ or changing ciphers), and cross-version header/ciphertext splices are rejected.
+    \item \emph{Rollback Resistance (G3):} Restoring a save from any earlier epoch fails inside TPM hardware under \texttt{PolicyNV}, even if the host binary is patched. Within an epoch, rollback is bounded to at most $K - 1$ turns (zero turns when $K = 1$).
+    \item \emph{Causal Auditability and Attestation (G4):} History truncation, editing, or branching is caught by the hash chain, and optional offline proofs bind the chain tip to the TPM counter.
+    \item \emph{Crash Atomicity (G5):} Process crashes or power loss at any step never permanently lock out an honest player and never introduce a post-increment rollback hole.
+\end{enumerate}
+
+\section{IronSeal System Design}
+
+\subsection{Architecture and Genesis Commitment}
+Fig.~\ref{fig:arch} shows IronSeal's architecture across the three trust zones: the untrusted player space, the privileged broker boundary, and the TPM 2.0 device. The Go engine sits inside the broker boundary and separates cryptographic state framing, TPM 2.0 command execution, atomic disk persistence, and optional \texttt{inotify} game wrapping into distinct modules.
+
+When a new campaign starts (\texttt{Init}), IronSeal generates a random 16-byte \texttt{campaign\_id} and three 32-byte authorization secrets (\texttt{nv\_auth}, \texttt{camp\_auth}, \texttt{ak\_auth}) by XORing bytes from the OS CSPRNG with 32 bytes from \texttt{TPM2\_GetRandom}. It derives a deterministic transient ECC NIST P-256 Storage Root Key (SRK) under \texttt{TPM\_RH\_OWNER}, creates a \emph{restricted} ECDSA-P256 Attestation Key (\texttt{AK}) under that SRK, and allocates an 8-byte NV monotonic counter at an unused handle \texttt{nv\_idx} with attributes:
+\begin{align}
+\texttt{TPMA\_NV} &= \texttt{COUNTER} \mid \texttt{AUTHREAD} \nonumber\\
+                  &\quad \mid \texttt{AUTHWRITE} \mid \texttt{NO\_DA}.
+\end{align}
+Notice that \texttt{TPMA\_NV\_ORDERLY} is explicitly cleared (\texttt{Orderly=false}) so every increment commits synchronously to NV storage, while \texttt{NoDA=true} avoids local dictionary-attack lockout DoS on high-entropy 256-bit auth secrets.
+
+In TPM 2.0, an NV index's \texttt{TPMA\_NV\_WRITTEN} bit starts at 0 and flips to 1 on its first write, which permanently changes the index's canonical \texttt{Name} ($\text{algID} \parallel \text{SHA-256}(\texttt{TPMS\_NV\_PUBLIC})$). \texttt{Init} therefore immediately runs one \texttt{TPM2\_NV\_Increment}, queries \texttt{TPM2\_NV\_ReadPublic} for the post-written \texttt{nv\_name} and \texttt{TPMS\_NV\_PUBLIC}, and reads the actual initial counter value $\text{base\_ctr} \ge 1$. Recording $\text{base\_ctr}$ rather than assuming $1$ ensures correctness on TPMs where prior campaigns have already raised \texttt{maxCount}. All immutable campaign parameters are then hashed into a metadata-only genesis commitment $H_0$:
+\begin{align}
+H_0 = \text{SHA-256}\big(&\text{"ironseal-gen-v1\textbackslash x00"} \parallel \text{cid} \parallel \text{nv\_idx} \nonumber\\
+&\parallel |\text{nv\_name}| \parallel \text{nv\_name} \parallel \text{base\_ctr} \nonumber\\
+&\parallel K \parallel \text{alg} \parallel \text{mode} \parallel H(\text{AK}_{\text{pub}})\big).
+\end{align}
+
+\subsection{Per-Epoch \texttt{PolicyNV} Sealing and Bus Protection}
+In Mode~B (\emph{IronSeal Strict}), each epoch at counter value $c$ generates a fresh 32-byte key $K_{\text{epoch}}$ and packs it with the campaign's immutable parameters into a 98-byte \texttt{SealedPayload} (well within TPM 2.0's 128-byte \texttt{MAX\_SYM\_DATA} limit):
+\begin{align}
+\text{SealedPayload} &= K_{\text{epoch}}^{32} \parallel \text{cid}^{16} \parallel H_0^{32} \nonumber\\
+                     &\quad \parallel \text{base\_ctr}^{8} \parallel \text{nv\_idx}^{4} \parallel K^{4} \parallel \text{alg}^{1} \parallel \text{mode}^{1}.
+\end{align}
+Sealing $H_0$, $K$, $\text{alg}$, and $\text{mode}$ inside the TPM blob guarantees that \texttt{Open()} receives hardware-authenticated campaign parameters before touching disk logs or decrypting state.
+
+The object is created via \texttt{TPM2\_Create} under the SRK with \texttt{FixedTPM=true}, \texttt{FixedParent=true}, \texttt{NoDA=true}, and \texttt{UserWithAuth=false}. Its authorization policy binds both the hardware counter and the campaign secret:
+\begin{align}
+\text{AuthPolicy}(c) &= \texttt{PolicyNV}(\text{nv\_idx}, \text{NV} == c, \texttt{EQ}) \nonumber\\
+                     &\quad \land\; \texttt{PolicyAuthValue}.
+\end{align}
+For ablation experiments, Mode~A (\emph{Software-Checked}) seals a single static payload using \texttt{PolicyAuthValue} alone and checks \texttt{hdr.ctr == ctr\_hw} in Go.
+
+To prevent passive bus sniffing (Tier 3), IronSeal attaches SRK-salted AES-128-CFB parameter encryption in both directions: \texttt{EncryptIn} (\texttt{TPMA\_SESSION\_DECRYPT}) encrypts \texttt{nv\_auth} in \texttt{TPM2\_NV\_DefineSpace} and \texttt{inSensitive} (\texttt{camp\_auth} and $K_{\text{epoch}}$) in \texttt{TPM2\_Create}, while \texttt{EncryptOut} (\texttt{TPMA\_SESSION\_ENCRYPT}) encrypts the unsealed payload returned by \texttt{TPM2\_Unseal}. All NV reads and increments authenticate via HMAC sessions instead of plaintext passwords.
+
+\subsection{Key Schedule, Keyed Hash Chain, and Binary Envelope}
+For each save at sequence number $\text{seq} \ge 1$ and counter $\text{ctr}$, IronSeal derives independent 256-bit AEAD and commitment subkeys via HKDF-SHA256~\cite{rfc5869}:
+\begin{align}
+\text{PRK} &= \text{HKDF-Extract}(\text{cid},\; K_{\text{epoch}}), \\
+K_{\text{enc}} &= \text{HKDF-Expand}\big(\text{PRK}, \nonumber\\
+               &\quad \text{"ironseal-enc-v1"} \parallel \text{alg} \parallel \text{ctr} \parallel \text{seq},\; 32\big), \\
+K_{\text{com}} &= \text{HKDF-Expand}\big(\text{PRK}, \nonumber\\
+               &\quad \text{"ironseal-com-v1"} \parallel \text{alg} \parallel \text{ctr} \parallel \text{seq},\; 32\big).
+\end{align}
+Because $K_{\text{enc}}$ changes on every $(\text{ctr}, \text{seq})$, even AES-256-GCM uses each key for a single save encryption, removing the practical risk of nonce reuse.
+
+Instead of hashing plaintext $P_i$ directly into \texttt{chain.log}, IronSeal computes a keyed commitment $C_i = \text{HMAC-SHA256}(K_{\text{com}}, P_i)$ and links it into the SHA-256 chain using a fixed 113-byte canonical preimage:
+\begin{align}
+H_i = \text{SHA-256}\big(&\text{"ironseal-link-v1"} \parallel \text{cid} \parallel \text{ctr}_i \nonumber\\
+&\parallel \text{seq}_i \parallel \text{flags}_i \parallel H_{i-1} \parallel C_i\big).
+\end{align}
+Because $H_i$ depends on $C_i$ rather than the ciphertext, $H_i$ can be placed directly inside the AEAD AAD without circularity, and an external verifier can walk \texttt{chain.log} without learning $K_{\text{com}}$ or $P_i$.
+
+\begin{table}[t]
+\centering
+\caption{Canonical Binary Save Envelope Format (Big-Endian)}
+\label{tab:envelope}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}l r L@{}}
+\toprule
+\textbf{Field} & \textbf{Bytes} & \textbf{Purpose / Auth Coverage} \\
+\midrule
+\texttt{magic, ver, alg, flags, res} & 12 & \texttt{"IRNSEAL1"}, v1, cipher, flags \\
+\texttt{cid, nv\_idx, base\_ctr, K} & 32 & Campaign \& cadence parameters \\
+\texttt{ctr, seq} & 16 & TPM counter \& save sequence \\
+\texttt{prev\_hash, commit, entry} & 96 & Chain link $(H_{i-1}, C_i, H_i)$ \\
+\texttt{sealed\_digest} & 32 & $\text{SHA-256}(|\text{pub}| \parallel \text{pub} \parallel |\text{priv}| \parallel \text{priv})$ \\
+\texttt{nonce\_len, nonce, len} & 17/29 & 12B (GCM) / 24B (XChaCha) nonce \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{All 205B (GCM) / 217B (XChaCha) above form exact AEAD AAD.}} \\
+\midrule
+\texttt{sealed\_pub, sealed\_priv} & $\sim$314 & Length-prefixed TPM sealed blobs \\
+\texttt{ciphertext || tag} & $|P|+16$ & AEAD ciphertext + 128-bit tag \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:envelope} details the big-endian binary envelope. Every byte outside the ciphertext is either covered directly by AAD or bound via \texttt{sealed\_digest}, and trailing bytes past \texttt{payload\_len} are rejected. Alongside the save file, \texttt{chain.log} stores a 40-byte header (\texttt{"IRNLOG01"} $\parallel H_0$) followed by fixed 113-byte records $(\text{seq}, \text{ctr}, \text{flags}, H_{i-1}, C_i, H_i)$.
+
+\subsection{Epoch Cadence, Two-Slot Commit, and Crash Recovery}
+Saves cross an epoch boundary whenever $(\text{seq} - 1) \bmod K == 0$ (for $\text{seq} > 1$) or when the caller sets \texttt{ForceCheckpoint} (for instance on game exit, boss defeat, or permadeath). On intra-epoch saves, the active session reuses its cached $K_{\text{epoch}}$ and existing \texttt{SealedEpoch} blob, issuing zero TPM commands and paying only symmetric crypto plus atomic disk write latency.
+
+On an epoch boundary ($\text{ctr} \to \text{ctr}+1$), IronSeal runs the four-step write-ahead protocol illustrated in Fig.~\ref{fig:arch}:
+\begin{enumerate}
+    \item \emph{Pre-Seal Next Epoch:} Generate a fresh $K_{\text{epoch}}'$, compute $\text{AuthPolicy}(\text{ctr}+1)$ synthetically in Go, and call \texttt{TPM2\_Create}. Because \texttt{PolicyNV} is checked only at \texttt{TPM2\_Unseal}, pre-sealing for $\text{ctr}+1$ succeeds before the counter increments.
+    \item \emph{Stage \texttt{save.pending}:} Encrypt $P_i$ into \texttt{save.pending.tmp}, call \texttt{fsync}, atomically \texttt{rename} it to \texttt{save.pending}, and \texttt{fsync} the directory.
+    \item \emph{Hardware Commit Point:} Call \texttt{TPM2\_NV\_Increment}. At that single atomic transition inside the TPM, the old epoch's \texttt{SealedEpoch} becomes permanently un-unsealable while \texttt{save.pending}'s \texttt{SealedEpoch} becomes valid. If the TPM returns an error (e.g., \texttt{TPM\_RC\_NV\_RATE}), IronSeal deletes \texttt{save.pending} and aborts without changing disk state.
+    \item \emph{Promote and Append WAL:} Atomically \texttt{rename(save.pending, save.current)}, \texttt{fsync} the directory, and append the 113-byte record to \texttt{chain.log} followed by \texttt{fsync}.
+\end{enumerate}
+
+When \texttt{Open()} runs after a crash or reboot, it reads the hardware counter $\text{ctr}_{\text{hw}}$ and deterministically resolves the on-disk state using the four cases in Table~\ref{tab:recovery}. No crash point permanently locks out a legitimate player, and no post-increment state can be rolled back.
+
+\begin{table}[t]
+\centering
+\caption{Crash Recovery State Resolution in \texttt{Open()}}
+\label{tab:recovery}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}l l L@{}}
+\toprule
+\textbf{Crash Point} & \textbf{Disk vs.\ $\text{ctr}_{\text{hw}}$} & \textbf{Recovery Action \& Outcome} \\
+\midrule
+Before Step~3 & \texttt{cur} $= \text{hw}$ & Unseal \texttt{save.current}; remove uncommitted \texttt{save.pending}. \\
+Steps~3 $\to$ 4 & \texttt{pend} $= \text{hw}$ & Unseal \& verify \texttt{save.pending} link to \texttt{current}; promote + append WAL. \\
+During WAL & \texttt{cur} $= \text{hw}$, tail $<113$~B & Truncate torn tail; re-append record $\text{seq}$ from authenticated header. \\
+Rollback & Both $< \text{hw}$ & Fail closed (\texttt{ErrRollbackDetected}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Security Analysis of Subtle TPM Pitfalls}
+\label{sec:security-analysis}
+Iterative adversarial review exposed five non-obvious failure modes that break simpler TPM save designs (summarized in Table~\ref{tab:pitfalls}). The sharpest is a \emph{Re-Wrapping Attack} against bare \texttt{PolicyNV}: if \texttt{SealedEpoch} used \texttt{PolicyNV(NV == c)} without \texttt{PolicyAuthValue} and without OS privilege separation, an attacker with direct TPM access could unseal $K_{\text{epoch}}$ and plaintext $P_c$ while $\text{NV}=c$, advance $\text{NV} \to c+1$, lose, and call \texttt{TPM2\_Create} under the public SRK to re-seal $P_c$ under \texttt{PolicyNV(NV == c+1)}. Combining \texttt{PolicyAuthValue} with the \texttt{root:tss} broker boundary removes both direct \texttt{/dev/tpmrm0} access and the secrets required to unseal or re-wrap.
+
+\begin{table}[t]
+\centering
+\caption{Subtle TPM 2.0 Failure Modes and IronSeal Mitigations}
+\label{tab:pitfalls}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}l L L@{}}
+\toprule
+\textbf{Pitfall} & \textbf{Naive Vulnerability} & \textbf{IronSeal Mitigation} \\
+\midrule
+Re-wrapping & Unseal $P_c$ at $\text{NV}=c$, advance counter, re-seal under public SRK at $c+1$. & \texttt{PolicyAuthValue} + \texttt{root:tss} broker boundary (\texttt{0700} secrets). \\
+\texttt{UserWithAuth} & Default \texttt{true} allows unseal via password alone, bypassing \texttt{PolicyNV}. & Explicitly set \texttt{UserWithAuth=false} on \texttt{TPM2\_Create}. \\
+\texttt{NV\_ORDERLY} & Caches counter increments in RAM; power cut rolls counter back. & Clear \texttt{Orderly=false} (synchronous NV commit; Section~\ref{sec:e3}). \\
+Plaintext hash & Unkeyed $\text{SHA-256}(P_i)$ in \texttt{chain.log} leaks low-entropy state offline. & Keyed $\text{HMAC-SHA256}(K_{\text{com}}, P_i)$ under TPM-sealed key. \\
+Owner reset & \texttt{NV\_Undefine} or \texttt{TPM2\_Clear} attempted to reset counter. & \texttt{maxCount} prevents counter reset; \texttt{TPM2\_Clear} rotates SPS/SRK. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Offline Attestation and \texttt{inotify} Permadeath Wrapper}
+For third-party verification (such as Ironman completion leaderboards), \texttt{ironseal certify} computes $\text{qualifyingData} = \text{SHA-256}(\text{"ironseal-cert-v1"} \parallel H_N \parallel \text{nonce}^{32})$ and calls \texttt{TPM2\_NV\_Certify} with the campaign's restricted ECDSA-P256 \texttt{AK}. Because \texttt{AK} has \texttt{Restricted=true}, the TPM rejects \texttt{TPM2\_Sign} on any forged buffer starting with \texttt{TPM\_GENERATED\_VALUE} (\texttt{0xff544347}). The offline verifier (\texttt{verify-cert}) requires no TPM access: it recomputes $H_0$ from the certified metadata, walks \texttt{chain.log} from $H_0$ to $H_N$, checks the ECDSA signature, verifies \texttt{Magic}, \texttt{Type==TPM\_ST\_ATTEST\_NV}, and \texttt{ExtraData} (blocking stale-certificate replay when a verifier supplies a fresh challenge nonce), and verifies $\text{Name}(\texttt{TPMS\_NV\_PUBLIC}) == \text{IndexName}$ alongside \texttt{NT==TPM\_NT\_COUNTER}, \texttt{Orderly==false}, and \texttt{Written==true}. Checking \texttt{TPMS\_NV\_PUBLIC} is necessary because \texttt{IndexName} alone is a digest; without inspecting the public attributes, a prover could certify a mutable \texttt{TPM\_NT\_ORDINARY} index containing an arbitrary 8-byte integer.
+
+To protect unmodified commercial games, \texttt{ironseal wrap} verifies and unseals the latest save into a \texttt{0600} working path before launching the game binary, then monitors the save directory with Linux \texttt{inotify}~\cite{inotify7} (\texttt{IN\_CLOSE\_WRITE | IN\_MOVED\_TO | IN\_DELETE | IN\_MOVED\_FROM}). Identical consecutive writes are deduplicated by SHA-256, and the working file is zero-shredded upon exit. When the game deletes its save file on permadeath, a 150~ms debounce filters out \texttt{unlink+rename} atomic saves; if the file remains absent, IronSeal seals a tagged \emph{Permadeath Tombstone} with \texttt{ForceCheckpoint=true}, advancing the TPM counter immediately so pre-death backups can no longer be loaded.
+
+\section{Implementation}
+IronSeal is implemented in Go~1.27 ($\sim$1,900~LOC across five packages: \texttt{crypto}, \texttt{tpm}, \texttt{store}, \texttt{wrap}, and \texttt{game}/\texttt{bench}). Symmetric primitives use Go's standard library (\texttt{crypto/hkdf}, \texttt{crypto/aes}, \texttt{crypto/hmac}, \texttt{crypto/sha256}) plus \texttt{golang.org/x/crypto/chacha20poly1305}. TPM 2.0 wire commands are issued directly via \texttt{github.com/google/go-tpm/tpm2} (v0.9.8)~\cite{gotpm} over Unix domain sockets (\texttt{swtpm}~\cite{swtpm}) or Linux's \texttt{/dev/tpmrm0} device (\texttt{linuxtpm}), avoiding subprocess overhead from \texttt{tpm2-tools}.
+
+Two low-level TPM implementation issues surfaced during testing. First, bare \texttt{swtpm} lacks a kernel resource manager and exposes only three transient object slots (\texttt{TPM\_RC\_OBJECT\_MEMORY}, \texttt{0x902}). Holding one deterministic transient SRK per session (avoiding persistent handle pollution on real hardware) and flushing every child handle immediately via \texttt{TPM2\_FlushContext} keeps peak occupancy at two slots. Second, roughly 22\% of randomized integration tests initially failed with \texttt{TPM\_RC\_BAD\_AUTH}. Tracing \texttt{go-tpm v0.9.8} (\texttt{tpm2/sessions.go:511}) showed that \texttt{hmacKeyFromAuthValue} omits \texttt{else \{ break \}} when stripping trailing \texttt{0x00} bytes, truncating any random auth secret that contains an interior zero byte ($1 - (255/256)^{64} \approx 22.1\%$ across two 32-byte keys). Sampling zero-free auth values across $[1, 255]^{32}$ ($\approx 255.8$ bits of entropy) eliminates the failure completely. All unit, race, crash-injection, and \texttt{inotify} tests pass under \texttt{go test -race ./...}.
+
+\section{Experimental Evaluation}
+
+\subsection{Testbed and Methodology}
+Benchmarks ran on an Arch/CachyOS Linux laptop with an Intel Core i9-11900H CPU (8C/16T, 2.5--4.9~GHz), NVMe \texttt{ext4} storage, and Go~1.27.4, using two TPM 2.0 backends: \texttt{swtpm} 0.10.2 (\texttt{libtpms} 0.10.2) over isolated Unix sockets for repeatable sweeps, and the system's physical Intel Tiger Lake PTT fTPM (\texttt{/dev/tpmrm0}, \texttt{INTC/TGL}, FW \texttt{0x02580007}, \texttt{NV\_COUNTERS\_MAX=128}) for Experiment~E3. Hardware tests were explicitly gated behind \texttt{--allow-hw-tpm}, verified handle \texttt{0x01807F01} was free, capped NV writes at $N=50$, and cleaned up with \texttt{TPM2\_NV\_UndefineSpace}. Microbenchmarks run 3 warmup saves followed by $N=40$--$100$ timed trials, reporting mean, median ($p50$), and 95th percentile ($p95$) latencies.
+
+\subsection{E1: Adversarial Security and Crash-Recovery Matrix}
+Table~\ref{tab:e1} summarizes automated verification across nine attack and crash cases (A1--A9). Both modes reject filesystem rollback (A1), 1-bit ciphertext/AAD flips (A3), cross-version header/body splices (A4), chain truncation or editing (A5), owner NV deletion/recreation via \texttt{maxCount} (A7, observed $0\text{x}03 \to 0\text{x}04$), and \texttt{TPM2\_Clear} via SPS/SRK rotation (A8). Case~A2 isolates the security advantage of Mode~B: when a patched verifier skips the software counter check and attempts to unseal a stale save, Mode~A unseals it (\emph{Vulnerable}), whereas Mode~B's \texttt{PolicyNV} with \texttt{UserWithAuth=false} fails inside TPM hardware (\emph{Blocked}). In addition, offline \texttt{VerifyNVCert} accepted valid restricted-AK receipts, rejected replayed challenge nonces (A9), and rejected a synthetic mutable \texttt{TPM\_NT\_ORDINARY} index in unit testing. Across all four injected crash points (A6 plus pre-increment, post-rename, and torn-WAL crashes), recovery produced zero false lockouts and zero rollback bypasses.
+
+\begin{table}[t]
+\centering
+\caption{E1: Adversarial Security \& Crash Verification Matrix}
+\label{tab:e1}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}l L l l@{}}
+\toprule
+\textbf{ID} & \textbf{Attack / Fault Scenario} & \textbf{Mode A (SW)} & \textbf{Mode B (PolicyNV)} \\
+\midrule
+A1 & Filesystem rollback ($K=1$) & Blocked & Blocked \\
+A2 & Patched binary skipping SW check & \textbf{Vulnerable} & \textbf{Blocked (HW)} \\
+A3 & Ciphertext / AAD 1-bit tamper & Blocked & Blocked \\
+A4 & Cross-version header/body splice & Blocked & Blocked \\
+A5 & Chain truncation / mid-log edit & Blocked & Blocked \\
+A6 & Crash after \texttt{NV\_Inc}, pre-rename & Recovered & Recovered \\
+A7 & Owner \texttt{NV\_Undefine} + redefine & Blocked (\texttt{maxCount}) & Blocked (\texttt{maxCount}) \\
+A8 & \texttt{TPM2\_Clear} counter wipe & Key destroyed & Key destroyed \\
+A9 & \texttt{NV\_Certify} + nonce replay & Verified / Blocked & Verified / Blocked \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{E2: Payload-Size Microbenchmark Breakdown}
+Fig.~\ref{fig:e2} and Table~\ref{tab:e2} show save and cold-load latencies across payload sizes from 4~KiB to 4~MiB on \texttt{swtpm} ($K=1$, Mode~B). Binary envelope overhead is fixed at 547~B for XChaCha20-Poly1305 and 535~B for AES-256-GCM (217/205~B AAD, 314~B TPM sealed blobs, and 16~B AEAD tag), which is under 0.84\% at 64~KiB and 0.013\% at 4~MiB.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig1_payload_breakdown.pdf}
+\vspace{-4pt}
+\caption{E2: Mean save latency breakdown across payload sizes (4~KiB--4~MiB) on \texttt{swtpm} ($K=1$, Mode~B \texttt{PolicyNV}), comparing XChaCha20-Poly1305 (left) and AES-256-GCM (right). TPM commands dominate below 512~KiB; symmetric crypto and disk \texttt{fsync} dominate at 4~MiB.}
+\label{fig:e2}
+\end{figure*}
+
+For typical roguelike saves (4--64~KiB, matching \emph{FTL}'s $\sim$20~KiB saves), symmetric crypto (\texttt{HKDF} + \texttt{HMAC} + \texttt{AEAD}) takes 0.01--0.07~ms, while \texttt{TPM2\_Create} (0.55--0.62~ms) and \texttt{NV\_Increment} (0.15--0.18~ms) dominate. At 4~MiB, AES-256-GCM encryption runs $1.9\times$ faster than XChaCha20-Poly1305 (1.13~ms vs.\ 2.13~ms) thanks to AES-NI, while HMAC state commitment takes 2.50--2.89~ms; both ciphers finish in under 7.7~ms median, comfortably within a 16.6~ms 60~FPS frame budget.
+
+\begin{table}[tb]
+\centering
+\caption{E2: Save \& Cold-Load Latency (ms) on \texttt{swtpm} (Mode B, $K=1$)}
+\label{tab:e2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+\textbf{Cipher} & \textbf{Size} & \textbf{Crypto} & \textbf{TPM} & \textbf{Disk} & \textbf{Save $p50$} & \textbf{Load $p50$} \\
+\midrule
+XChaCha20 & 4 KiB   & 0.01 & 0.79 & 0.03 & 0.84 & 0.93 \\
+XChaCha20 & 64 KiB  & 0.07 & 0.73 & 0.05 & 0.86 & 0.93 \\
+XChaCha20 & 512 KiB & 0.62 & 0.89 & 0.18 & 1.89 & 1.89 \\
+XChaCha20 & 1 MiB   & 1.21 & 0.85 & 0.32 & 2.64 & 2.35 \\
+XChaCha20 & 4 MiB   & 4.63 & 1.06 & 1.37 & 7.61 & 6.67 \\
+\midrule
+AES-GCM   & 4 KiB   & 0.01 & 0.70 & 0.03 & 0.76 & 0.83 \\
+AES-GCM   & 64 KiB  & 0.06 & 0.76 & 0.05 & 0.88 & 0.96 \\
+AES-GCM   & 1 MiB   & 1.05 & 0.94 & 0.35 & 2.55 & 2.37 \\
+AES-GCM   & 4 MiB   & 4.02 & 1.19 & 1.53 & 6.93 & 5.93 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E3: \texttt{swtpm} Emulator vs.\ Hardware Intel PTT fTPM}
+\label{sec:e3}
+Table~\ref{tab:e3} and Fig.~\ref{fig:e3} compare \texttt{swtpm} against physical Intel Tiger Lake PTT hardware. Real hardware primitives run \textbf{108$\times$--488$\times$ slower} than the software emulator. Synchronous \texttt{NV\_Increment} (\texttt{Orderly=false}) has a 67.69~ms median and a 113.84~ms $p95$ tail ($\sigma=14.7$~ms), reflecting underlying SPI/NV flash commit and wear-leveling delays. Combined with \texttt{Seal(PolicyNV)} (58.07~ms), a synchronous $K=1$ Mode~B save takes roughly 126~ms median (172~ms $p95$), or 7.6$\times$--10.3$\times$ a single 60~FPS frame.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_tpm_comparison.pdf}
+\caption{E3: TPM 2.0 primitive latency ($p50$ bars, $p95$ error caps, log scale) on \texttt{swtpm} ($N=100$) vs.\ physical Intel Tiger Lake PTT fTPM ($N=50$).}
+\label{fig:e3}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{E3: TPM Primitive Latencies (ms) --- \texttt{swtpm} vs.\ Intel PTT Hardware}
+\label{tab:e3}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+\textbf{Primitive} & \multicolumn{2}{c}{\textbf{\texttt{swtpm} ($N=100$)}} & \multicolumn{2}{c}{\textbf{Intel PTT ($N=50$)}} & \textbf{Ratio} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & $p50$ & $p95$ & $p50$ & $p95$ & ($p50$) \\
+\midrule
+\texttt{NV\_Read}          & 0.13 & 0.18 &  57.63 &  58.43 & 448$\times$ \\
+\texttt{NV\_Increment}     & 0.14 & 0.20 &  67.69 & 113.84 & 488$\times$ \\
+\texttt{Seal (PolicyNV)}   & 0.54 & 0.63 &  58.07 &  58.51 & 108$\times$ \\
+\texttt{Unseal (PolicyNV)} & 0.64 & 0.79 & 248.96 & 251.27 & 390$\times$ \\
+\texttt{NV\_Certify} ($N=20$) & 0.54 & 0.60 & 174.58 & 176.49 & 324$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This hardware slowdown explains why emulator-only evaluations can be misleading: while \texttt{Unseal(PolicyNV)} (248.96~ms) only runs once at campaign load and \texttt{NV\_Certify} (174.58~ms) runs once at completion, running synchronous $K=1$ commits on the game's render thread would cause noticeable hitches on every turn.
+
+\subsection{E4: Epoch Cadence Trade-Off ($K \in \{1, 5, 10, 25\}$)}
+Fig.~\ref{fig:e4} and Table~\ref{tab:e4} measure 200-turn 64~KiB campaigns across $K \in \{1, 5, 10, 25\}$. Moving from $K=1$ to $K=10$ cuts NV write cycles by 10$\times$ (from 200 down to 20 writes, raising projected capacity under a conservative $10^5$-write NV flash rating from 500 to 5,000 full campaigns) and lowers cumulative Mode~B save time on \texttt{swtpm} by 5.0$\times$ (196.3~ms to 39.5~ms). Projecting the measured Intel PTT commit cost ($\sim$126~ms) onto $K=10$ reduces amortized hardware TPM overhead from 126~ms/turn to 12.6~ms/turn. Intra-epoch saves run in $\sim$0.12~ms in pure software, while deaths, boss victories, and exits still force an immediate hardware counter increment via \texttt{ForceCheckpoint}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_epoch_tradeoff.pdf}
+\caption{E4: 200-turn cumulative save latency and TPM NV write consumption vs.\ epoch cadence $K$ and max intra-epoch rollback bound ($\le K-1$ turns).}
+\label{fig:e4}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{E4: 200-Turn Campaign Trade-Off (Mode B \texttt{PolicyNV}, 64~KiB)}
+\label{tab:e4}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}r r r r r r@{}}
+\toprule
+\textbf{$K$} & \textbf{NV Writes} & \textbf{Max RB} & \textbf{Cum.\ (ms)} & \textbf{Avg (ms)} & \textbf{Runs / $10^5$ NV} \\
+\midrule
+1  & 200 &  0 turns & 196.32 & 0.987 &    500 \\
+5  &  40 &  4 turns &  55.96 & 0.281 &  2,500 \\
+10 &  20 &  9 turns &  39.50 & 0.199 &  5,000 \\
+25 &   8 & 24 turns &  28.82 & 0.145 & 12,500 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E5: Baseline Comparison}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_baselines.pdf}
+\caption{E5: Median save and cold-load/verify latencies (64~KiB state, \texttt{swtpm}) across plaintext, AEAD-only, disk-only hash chain, and IronSeal configurations.}
+\label{fig:e5}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig5_ftl_trace.pdf}
+\vspace{-4pt}
+\caption{Live \emph{FTL: Faster Than Light} case study trace ($K=1$, Mode~B \texttt{PolicyNV} on NVMe \texttt{ext4}), plotting per-save sealing latency (bars), plaintext save size (dashed curve), the \texttt{IN\_DELETE} permadeath tombstone at \texttt{ctr}=11 (\texttt{DEATH\_TO\_SYLVAN}), and pre-launch rollback rejection.}
+\label{fig:ftl}
+\end{figure*}
+
+Fig.~\ref{fig:e5} and Table~\ref{tab:e5} compare six save configurations at 64~KiB. Plaintext (0.023~ms) and AEAD-only (0.062~ms) provide no rollback defense; a disk-only hash chain (0.117~ms) stops single-file swaps but fails against coordinated file+log restores. IronSeal Mode~B at $K=10$ records a 0.154~ms median save latency (within 37~$\mu$s of disk-only AEAD+Chain) while enforcing hardware \texttt{PolicyNV} boundaries every 10 turns and on checkpoints. Mode~B at $K=1$ provides zero-window hardware rollback resistance at 1.143~ms median on \texttt{swtpm}.
+
+\begin{table}[tb]
+\centering
+\caption{E5: Security Properties and Median Latency (64~KiB, \texttt{swtpm})}
+\label{tab:e5}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}l c c L r r@{}}
+\toprule
+\textbf{Configuration} & \textbf{Conf.} & \textbf{Int.} & \textbf{Rollback Resist.} & \textbf{Save} & \textbf{Load} \\
+\midrule
+Plaintext          & --         & --         & None                & 0.023 & 0.009 \\
+AEAD Only          & \checkmark & \checkmark & None (replayable)   & 0.062 & 0.040 \\
+AEAD+Chain (Disk)  & \checkmark & \checkmark & Partial (disk-only) & 0.117 & 0.108 \\
+IronSeal A ($K=1$) & \checkmark & \checkmark & Strict (SW-checked) & 0.283 & 0.857 \\
+IronSeal B ($K=1$) & \checkmark & \checkmark & Strict (HW PolicyNV)& 1.143 & 0.992 \\
+IronSeal B ($K=10$)& \checkmark & \checkmark & $\le 9$ turns (HW)  & 0.154 & 1.314 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Real-Game Case Study: FTL: Faster Than Light}
+To verify drop-in behavior on an unmodified commercial Ironman game, we wrapped \emph{FTL: Faster Than Light} (Multiverse/Hyperspace 1.6.13, native Linux \texttt{amd64}) using \texttt{ironseal wrap} ($K=1$, Mode~B \texttt{PolicyNV}, XChaCha20-Poly1305) inside an isolated \texttt{XDG\_DATA\_HOME} sandbox watching \texttt{hs\_mv\_continue.sav} on NVMe \texttt{ext4}. Fig.~\ref{fig:ftl} and Table~\ref{tab:ftl} detail the measured event trace across two interactive sessions and a replay attempt.
+
+\begin{table}[tb]
+\centering
+\caption{Live \emph{FTL: Faster Than Light} Case Study Trace ($K=1$, Mode B)}
+\label{tab:ftl}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}l L r r@{}}
+\toprule
+\textbf{Phase} & \textbf{Observed Event} & \textbf{Counter} & \textbf{Mean (ms)} \\
+\midrule
+Session 1 & 9 beacon autosaves (16.9--20.4~KiB) & $1 \to 10$ & 11.41 \\
+Session 2a & Resume + \texttt{DEATH\_TO\_SYLVAN} tombstone & $10 \to 11$ & 12.36 \\
+Session 2b & 10 new-run autosaves (8.5--18.8~KiB) & $11 \to 21$ & 12.70 \\
+Replay & Restored Session~1 backup (\texttt{ctr}=10) & Blocked & pre-launch \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+During Session~1, FTL wrote 9 beacon saves (16,992--20,425~B), which IronSeal sealed in 9.74--13.65~ms (mean 11.41~ms) before zero-shredding the plaintext working file on exit. The difference between 11.41~ms here and 0.86~ms in E2 reflects real synchronous NVMe \texttt{ext4} \texttt{fsync} overhead under an active OpenGL/Lua game loop versus \texttt{tmpfs} temporary directories in E2. In Session~2, IronSeal restored the 20,425~B state transparently; when the player's ship was destroyed (\texttt{DEATH\_TO\_SYLVAN}) and FTL unlinked \texttt{hs\_mv\_continue.sav}, the 150~ms \texttt{IN\_DELETE} debounce fired a \texttt{ForceCheckpoint} tombstone (\texttt{seq}=11, \texttt{ctr}=11, 12.36~ms). Starting a subsequent run within the same FTL process sealed 10 additional saves up to \texttt{ctr}=21. Finally, restoring Session~1's backed-up \texttt{save.current} and \texttt{chain.log} (\texttt{ctr}=10) caused \texttt{ironseal wrap} to abort pre-launch with \texttt{ErrRollbackDetected (disk ctr=10, tpm ctr=21)}, refusing to start the game.
+
+\section{Limitations and Discussion}
+
+\subsection{Trust Boundaries and Live-Memory Cheating}
+IronSeal protects save files across sessions under Linux's \texttt{root:tss} privilege boundary. A player with \texttt{root} privileges who attaches a debugger to a running game can still read or alter plaintext game variables in RAM directly, bypassing save-file encryption altogether. Defending against runtime memory modification requires kernel anti-cheat or hardware enclaves, which address a separate layer from offline storage rollback.
+
+\subsection{Hardware Portability and NV Counter Slots}
+Because campaign keys carry \texttt{FixedTPM=true}, saves are bound to the local TPM's SRK and cannot be copied directly to another PC or synced via Steam Cloud without an explicit migration protocol (for example, TPM duplication under a target device's public key or re-sealing through a cloud escrow service). Additionally, Intel PTT exposes 128 NV counter indices (\texttt{TPM2\_PT\_NV\_COUNTERS\_MAX=0x80}) and may enforce \texttt{TPM\_RC\_NV\_RATE} throttling under sustained writes. Multi-game launchers managing hundreds of campaigns can multiplex them onto a single hardware NV counter using a root hash-chain or Merkle ledger~\cite{parno2011memoir}, trading per-campaign \texttt{PolicyNV} isolation for $O(1)$ NV index consumption.
+
+\subsection{Virtual TPMs and Attestation Trust Roots}
+Inside a virtual machine using a software vTPM (\texttt{swtpm}), a hypervisor administrator can snapshot both the virtual disk and the vTPM state file together. Competitive online leaderboards that verify \texttt{TPM2\_NV\_Certify} bundles must therefore combine \texttt{AK} verification with Endorsement Key (EK) certificate-chain attestation (\texttt{TPM2\_MakeCredential}/\texttt{ActivateCredential}) to confirm that \texttt{AK} resides inside genuine manufacturer-signed TPM silicon.
+
+\subsection{Wrapper vs.\ Native Engine Integration}
+Our \texttt{ironseal wrap} tool works out of the box on unmodified titles such as \emph{FTL}, including \texttt{IN\_DELETE} permadeath handling, but requires a temporary \texttt{0600} plaintext working file while the game runs. Integrating IronSeal directly into a game engine as a Go/C library operating over in-memory save buffers removes plaintext disk exposure altogether.
+
+\section{Conclusion}
+We designed, implemented, and evaluated IronSeal, an offline rollback-resistant save-file protection system combining AEAD, keyed SHA-256 hash chains, and TPM 2.0 NV monotonic counters. Binding per-epoch keys to the hardware counter via \texttt{PolicyNV} $\land$ \texttt{PolicyAuthValue} (\texttt{UserWithAuth=false}), bidirectional bus encryption, and a write-ahead two-slot commit protocol stops filesystem rollback, binary-patched stale unsealing, tampering, splicing, chain edits, and mid-commit crashes at a fixed 535--547~B overhead. Direct measurements on a physical Intel Tiger Lake PTT fTPM revealed a 108$\times$--488$\times$ slowdown relative to \texttt{swtpm}, showing why configurable epoch cadence $K$ and explicit checkpointing are needed in practice. Finally, wrapping \emph{FTL: Faster Than Light} demonstrated live beacon sealing, \texttt{IN\_DELETE} permadeath tombstones, and immediate pre-launch rollback rejection without modifying the game binary.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
