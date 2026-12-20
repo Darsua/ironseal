@@ -19,16 +19,17 @@ def main() -> None:
     gameplay = Image.open(sys.argv[1]).convert("RGB")
     defeat = Image.open(sys.argv[2]).convert("RGB")
 
-    # Downscale screenshots cleanly so PDF stays compact and sharp at IEEE column width.
-    gameplay.thumbnail((1280, 720), Image.Resampling.LANCZOS)
-    defeat.thumbnail((1280, 720), Image.Resampling.LANCZOS)
+    # Keep high resolution so screenshots stay razor-sharp inside the 300-DPI IEEE PDF.
+    gameplay.thumbnail((1600, 900), Image.Resampling.LANCZOS)
+    defeat.thumbnail((1600, 900), Image.Resampling.LANCZOS)
 
     plt.rcParams.update({
         "font.family": "serif",
         "font.serif": ["Liberation Serif", "Times New Roman", "DejaVu Serif"],
+        "figure.dpi": 300,
     })
 
-    fig = plt.figure(figsize=(7.1, 3.35))
+    fig = plt.figure(figsize=(7.1, 3.35), dpi=300)
     gs = fig.add_gridspec(2, 2, height_ratios=[1.75, 0.92], hspace=0.22, wspace=0.06)
 
     ax_a = fig.add_subplot(gs[0, 0])
@@ -57,8 +58,8 @@ def main() -> None:
 
     bg = FancyBboxPatch(
         (0.04, 0.08), 9.92, 1.98,
-        boxstyle="round,pad=0.02,rounding_size=0.06",
-        facecolor="#1a202c", edgecolor="#4a5568", linewidth=0.9, zorder=1,
+        boxstyle="square,pad=0.02",
+        facecolor="#111318", edgecolor="#2d3748", linewidth=0.9, zorder=1,
     )
     ax_c.add_patch(bg)
 
@@ -80,8 +81,8 @@ def main() -> None:
 
     out_dir = Path("paper/figures")
     out_dir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_dir / "fig6_ftl_walkthrough.pdf", bbox_inches="tight", pad_inches=0.04)
-    fig.savefig(out_dir / "fig6_ftl_walkthrough.png", dpi=220, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_dir / "fig6_ftl_walkthrough.pdf", dpi=300, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_dir / "fig6_ftl_walkthrough.png", dpi=260, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
     print("Generated paper/figures/fig6_ftl_walkthrough.{pdf,png}")
 

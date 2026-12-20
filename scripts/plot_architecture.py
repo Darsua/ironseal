@@ -108,7 +108,7 @@ def main() -> None:
 
     draw_box(ax, 9.93, 3.30, 2.79, 1.26,
              "NV Monotonic Counter",
-             "TPM_NT_COUNTER (64-bit)\nOrderly=0, NoDA=1\nmaxCount survives undefine;\nTPM2_Clear rotates SPS",
+             "TPM_NT_COUNTER (64-bit)\nOrderly=false, NoDA=true\nmaxCount survives undefine;\nTPM2_Clear rotates SPS",
              fc="#ffffff", ec="#2f855a")
 
     draw_box(ax, 9.93, 1.66, 2.79, 1.38,
