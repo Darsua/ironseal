@@ -14,5 +14,6 @@ paper/*.blg
 paper/*.out
 paper/*.fls
 paper/*.fdb_latexmk
+paper/figures/signature.png
 .venv/
 __pycache__/
