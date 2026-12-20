@@ -215,81 +215,91 @@ def plot_ftl_trace(results_dir: Path, out_dir: Path) -> None:
     if not s1_path.exists() or not s2_path.exists():
         return
 
-    s1 = parse_trailing_json(s1_path)["events"]
+    s1 = [e for e in parse_trailing_json(s1_path)["events"] if e["kind"] != "init"]
     s2 = parse_trailing_json(s2_path)["events"]
     events = s1 + s2
 
     ctrs = [e["ctr"] for e in events]
     lat = [e["save_latency_ms"] for e in events]
     kib = [e["payload_bytes"] / 1024.0 for e in events]
-    kinds = [e["kind"] for e in events]
 
+    s1_max_ctr = max(e["ctr"] for e in s1)
     colors = []
     for e in events:
         if e["kind"] == "tombstone":
             colors.append("#c53030")
-        elif e["ctr"] <= 10:
+        elif e["ctr"] <= s1_max_ctr:
             colors.append("#2b6cb0")
         else:
             colors.append("#2f855a")
 
-    fig, ax1 = plt.subplots(figsize=(7.0, 2.35))
-    bars = ax1.bar(ctrs, lat, width=0.62, color=colors, alpha=0.88, zorder=2)
+    fig, ax1 = plt.subplots(figsize=(7.0, 2.30))
+    ax1.bar(ctrs, lat, width=0.62, color=colors, alpha=0.88, zorder=2)
 
-    # Legend proxy patches
     from matplotlib.patches import Patch
     legend_handles = [
-        Patch(facecolor="#2b6cb0", alpha=0.88, label="Session 1 Autosave (ctr 2–10)"),
-        Patch(facecolor="#c53030", alpha=0.88, label="IN_DELETE Permadeath Tombstone (ctr 11)"),
-        Patch(facecolor="#2f855a", alpha=0.88, label="Session 2 New-Run Autosave (ctr 12–21)"),
+        Patch(facecolor="#2b6cb0", alpha=0.88, label=f"Session 1 Autosave (ctr 2–{s1_max_ctr})"),
+        Patch(facecolor="#c53030", alpha=0.88, label="IN_DELETE Tombstone (ctr 20, 23)"),
+        Patch(facecolor="#2f855a", alpha=0.88, label="Session 2 Autosave (ctr 21–22)"),
     ]
 
-    ax1.axvline(10.5, color="#718096", linestyle=":", linewidth=1.0, zorder=1)
-    ax1.text(10.3, 25.0, "Save & Quit\n(Backup Taken)", ha="right", va="top", fontsize=6.5, color="#4a5568")
+    ax1.axvline(s1_max_ctr + 0.5, color="#718096", linestyle=":", linewidth=1.0, zorder=1)
+    ax1.text(s1_max_ctr + 0.30, 23.4, "Save & Quit\n(Backup)", ha="right", va="top", fontsize=6.2, color="#4a5568")
 
-    # Annotate tombstone cleanly above the ctr=13 peak (20.14 ms)
-    t_idx = kinds.index("tombstone")
+    # Annotate tombstones cleanly without colliding with Save & Quit
     ax1.annotate(
-        "DEATH_TO_SYLVAN\nTombstone (0 B, 12.4 ms)",
-        xy=(ctrs[t_idx], lat[t_idx] + 0.4),
-        xytext=(14.6, 21.8),
-        fontsize=6.5,
-        fontweight="bold",
-        color="#9b2c2c",
-        arrowprops=dict(arrowstyle="->", color="#c53030", lw=0.9),
-        bbox=dict(boxstyle="round,pad=0.2", fc="#fff5f5", ec="#c53030", lw=0.7),
-    )
-
-    # Blocked replay marker cleanly in whitespace to the right of ctr=21
-    ax1.scatter([23.0], [1.2], marker="X", s=65, color="#c53030", zorder=4)
-    ax1.annotate(
-        "Replay ctr=10\nBlocked pre-launch\n(ErrRollbackDetected)",
-        xy=(23.0, 2.0),
-        xytext=(23.4, 9.5),
+        "Tombstone #1\n(0 B, 12.4 ms)",
+        xy=(20, 12.6),
+        xytext=(14.4, 21.6),
         ha="center",
-        fontsize=6.3,
+        fontsize=6.1,
         fontweight="bold",
         color="#9b2c2c",
-        arrowprops=dict(arrowstyle="->", color="#c53030", lw=0.9),
-        bbox=dict(boxstyle="round,pad=0.2", fc="#fff5f5", ec="#c53030", lw=0.7),
+        arrowprops=dict(arrowstyle="->", color="#c53030", lw=0.85),
+        bbox=dict(boxstyle="round,pad=0.18", fc="#fff5f5", ec="#c53030", lw=0.7),
+    )
+    ax1.annotate(
+        "DEATH_TO_SYLVAN\nTombstone #2 (13.1 ms)",
+        xy=(23, 13.4),
+        xytext=(23.1, 20.6),
+        ha="center",
+        fontsize=6.2,
+        fontweight="bold",
+        color="#9b2c2c",
+        arrowprops=dict(arrowstyle="->", color="#c53030", lw=0.85),
+        bbox=dict(boxstyle="round,pad=0.18", fc="#fff5f5", ec="#c53030", lw=0.7),
     )
 
-    ax1.set_xlim(1.2, 25.4)
-    ax1.set_ylim(0, 26.5)
-    ax1.set_xticks(list(range(2, 22, 2)) + [11, 23.0])
-    ax1.set_xticklabels([str(c) for c in range(2, 22, 2)] + ["11", "Replay"])
+    # Blocked replay marker cleanly to the right of ctr=23
+    ax1.scatter([25.2], [1.1], marker="X", s=68, color="#c53030", zorder=4)
+    ax1.annotate(
+        "Replay ctr=19\nBlocked pre-launch\n(ErrRollbackDetected)",
+        xy=(25.2, 2.0),
+        xytext=(25.6, 9.6),
+        ha="center",
+        fontsize=6.1,
+        fontweight="bold",
+        color="#9b2c2c",
+        arrowprops=dict(arrowstyle="->", color="#c53030", lw=0.85),
+        bbox=dict(boxstyle="round,pad=0.18", fc="#fff5f5", ec="#c53030", lw=0.7),
+    )
+
+    ax1.set_xlim(1.2, 27.6)
+    ax1.set_ylim(0, 24.5)
+    ax1.set_xticks(list(range(2, 24, 2)) + [23, 25.2])
+    ax1.set_xticklabels([str(c) for c in range(2, 24, 2)] + ["23", "Replay"])
     ax1.set_xlabel("TPM Monotonic Counter Value (ctr) / Attack Phase")
     ax1.set_ylabel("Sealing Latency (ms)")
 
     ax2 = ax1.twinx()
     ax2.spines["top"].set_visible(False)
     ax2.grid(False)
-    l_size = ax2.plot(ctrs, kib, "o--", color="#2d3748", markersize=3.2, lw=1.0, label="Save Size (KiB)", zorder=3)
+    l_size = ax2.plot(ctrs, kib, "o--", color="#2d3748", markersize=3.0, lw=1.0, label="Save Size (KiB)", zorder=3)
     ax2.set_ylim(0, 28)
     ax2.set_ylabel("Plaintext Save Size (KiB)")
 
     ax1.legend(handles=legend_handles + l_size, loc="upper center", ncol=4,
-               frameon=False, bbox_to_anchor=(0.5, 1.16), fontsize=6.7)
+               frameon=False, bbox_to_anchor=(0.5, 1.16), fontsize=6.6)
     fig.tight_layout()
     save_fig(fig, out_dir, "fig5_ftl_trace")
 

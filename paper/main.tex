@@ -20,10 +20,10 @@
 \setcounter{topnumber}{1}
 \setcounter{bottomnumber}{1}
 \setcounter{totalnumber}{2}
-\setcounter{dbltopnumber}{1}
+\setcounter{dbltopnumber}{2}
 \renewcommand{\topfraction}{0.55}
 \renewcommand{\bottomfraction}{0.45}
-\renewcommand{\dbltopfraction}{0.65}
+\renewcommand{\dbltopfraction}{0.80}
 \renewcommand{\textfraction}{0.15}
 \renewcommand{\floatpagefraction}{0.75}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -415,8 +415,16 @@ Fig.~\ref{fig:e4} and Table~\ref{tab:e4} measure 200-turn 64~KiB campaigns acros
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig5_ftl_trace.pdf}
 \vspace{-4pt}
-\caption{Live \emph{FTL: Faster Than Light} case study trace ($K=1$, Mode~B \texttt{PolicyNV} on NVMe \texttt{ext4}), plotting per-save sealing latency (bars), plaintext save size (dashed curve), the \texttt{IN\_DELETE} permadeath tombstone at \texttt{ctr}=11 (\texttt{DEATH\_TO\_SYLVAN}), and pre-launch rollback rejection.}
+\caption{Live \emph{FTL: Faster Than Light} case study trace ($K=1$, Mode~B \texttt{PolicyNV} on NVMe \texttt{ext4}), plotting per-save sealing latency (bars), plaintext save size (dashed curve), the \texttt{IN\_DELETE} permadeath tombstones at \texttt{ctr}=20 and \texttt{ctr}=23 (\texttt{DEATH\_TO\_SYLVAN}), and pre-launch rollback rejection of the restored \texttt{ctr}=19 backup.}
 \label{fig:ftl}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig6_ftl_walkthrough.pdf}
+\vspace{-4pt}
+\caption{Interactive \emph{FTL: Faster Than Light} walkthrough under \texttt{ironseal wrap}: (a) active Session~1 gameplay with beacon autosaves sealed up to \texttt{ctr}=19, (b) Session~2 \texttt{DEATH\_TO\_SYLVAN} permadeath screen triggering an \texttt{IN\_DELETE} tombstone at \texttt{ctr}=23, and (c) verbatim terminal output rejecting the restored Session~1 backup pre-launch (\texttt{disk ctr=19, tpm ctr=23}).}
+\label{fig:ftl-walkthrough}
 \end{figure*}
 
 Fig.~\ref{fig:e5} and Table~\ref{tab:e5} compare six save configurations at 64~KiB. Plaintext (0.023~ms) and AEAD-only (0.062~ms) provide no rollback defense; a disk-only hash chain (0.117~ms) stops single-file swaps but fails against coordinated file+log restores. IronSeal Mode~B at $K=10$ records a 0.154~ms median save latency (within 37~$\mu$s of disk-only AEAD+Chain) while enforcing hardware \texttt{PolicyNV} boundaries every 10 turns and on checkpoints. Mode~B at $K=1$ provides zero-window hardware rollback resistance at 1.143~ms median on \texttt{swtpm}.
@@ -443,7 +451,7 @@ IronSeal B ($K=10$)& \checkmark & \checkmark & $\le 9$ turns (HW)  & 0.154 & 1.3
 \end{table}
 
 \subsection{Real-Game Case Study: FTL: Faster Than Light}
-To verify drop-in behavior on an unmodified commercial Ironman game, we wrapped \emph{FTL: Faster Than Light} (Multiverse/Hyperspace 1.6.13, native Linux \texttt{amd64}) using \texttt{ironseal wrap} ($K=1$, Mode~B \texttt{PolicyNV}, XChaCha20-Poly1305) inside an isolated \texttt{XDG\_DATA\_HOME} sandbox watching \texttt{hs\_mv\_continue.sav} on NVMe \texttt{ext4}. Fig.~\ref{fig:ftl} and Table~\ref{tab:ftl} detail the measured event trace across two interactive sessions and a replay attempt.
+To verify drop-in behavior on an unmodified commercial Ironman game, we wrapped \emph{FTL: Faster Than Light} (Multiverse/Hyperspace 1.6.13, native Linux \texttt{amd64}) using \texttt{ironseal wrap} ($K=1$, Mode~B \texttt{PolicyNV}, XChaCha20-Poly1305) inside an isolated \texttt{XDG\_DATA\_HOME} sandbox watching \texttt{hs\_mv\_continue.sav} on NVMe \texttt{ext4}. Figs.~\ref{fig:ftl} and~\ref{fig:ftl-walkthrough} and Table~\ref{tab:ftl} detail the measured event trace and captured walkthrough across two interactive sessions and a replay attempt.
 
 \begin{table}[tb]
 \centering
@@ -456,15 +464,16 @@ To verify drop-in behavior on an unmodified commercial Ironman game, we wrapped 
 \toprule
 \textbf{Phase} & \textbf{Observed Event} & \textbf{Counter} & \textbf{Mean (ms)} \\
 \midrule
-Session 1 & 9 beacon autosaves (16.9--20.4~KiB) & $1 \to 10$ & 11.41 \\
-Session 2a & Resume + \texttt{DEATH\_TO\_SYLVAN} tombstone & $10 \to 11$ & 12.36 \\
-Session 2b & 10 new-run autosaves (8.5--18.8~KiB) & $11 \to 21$ & 12.70 \\
-Replay & Restored Session~1 backup (\texttt{ctr}=10) & Blocked & pre-launch \\
+Session 1 & 18 beacon autosaves (17.7--22.9~KiB) & $1 \to 19$ & 13.55 \\
+Session 2a & Resume + \texttt{IN\_DELETE} tombstone \#1 & $19 \to 20$ & 12.39 \\
+Session 2b & 2 new-run autosaves (18.8--20.3~KiB) & $20 \to 22$ & 13.07 \\
+Session 2c & \texttt{DEATH\_TO\_SYLVAN} tombstone \#2 & $22 \to 23$ & 13.11 \\
+Replay & Restored Session~1 backup (\texttt{ctr}=19) & Blocked & pre-launch \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-During Session~1, FTL wrote 9 beacon saves (16,992--20,425~B), which IronSeal sealed in 9.74--13.65~ms (mean 11.41~ms) before zero-shredding the plaintext working file on exit. The difference between 11.41~ms here and 0.86~ms in E2 reflects real synchronous NVMe \texttt{ext4} \texttt{fsync} overhead under an active OpenGL/Lua game loop versus \texttt{tmpfs} temporary directories in E2. In Session~2, IronSeal restored the 20,425~B state transparently; when the player's ship was destroyed (\texttt{DEATH\_TO\_SYLVAN}) and FTL unlinked \texttt{hs\_mv\_continue.sav}, the 150~ms \texttt{IN\_DELETE} debounce fired a \texttt{ForceCheckpoint} tombstone (\texttt{seq}=11, \texttt{ctr}=11, 12.36~ms). Starting a subsequent run within the same FTL process sealed 10 additional saves up to \texttt{ctr}=21. Finally, restoring Session~1's backed-up \texttt{save.current} and \texttt{chain.log} (\texttt{ctr}=10) caused \texttt{ironseal wrap} to abort pre-launch with \texttt{ErrRollbackDetected (disk ctr=10, tpm ctr=21)}, refusing to start the game.
+During Session~1 (Fig.~\ref{fig:ftl-walkthrough}a), FTL wrote 18 beacon saves (17,732--22,906~B), which IronSeal sealed in 9.52--15.52~ms (mean 13.55~ms) before zero-shredding the plaintext working file on exit. The gap between 13.55~ms here and 0.86~ms in E2 reflects real synchronous NVMe \texttt{ext4} \texttt{fsync} overhead under an active OpenGL/Lua game loop versus \texttt{tmpfs} temporary directories in E2. In Session~2, IronSeal restored the 19,422~B state transparently; when the run ended and FTL unlinked \texttt{hs\_mv\_continue.sav}, the 150~ms \texttt{IN\_DELETE} debounce fired a \texttt{ForceCheckpoint} tombstone (\texttt{seq}=20, \texttt{ctr}=20, 12.39~ms). Starting a second run within the same FTL process sealed two autosaves (18,832--20,339~B, mean 13.07~ms) before the player's ship fell to \texttt{DEATH\_TO\_SYLVAN} (Fig.~\ref{fig:ftl-walkthrough}b), sealing tombstone~\#2 (\texttt{seq}=23, \texttt{ctr}=23, 13.11~ms). Finally, restoring Session~1's backed-up \texttt{save.current} and \texttt{chain.log} (\texttt{ctr}=19) caused \texttt{ironseal wrap} to abort pre-launch (Fig.~\ref{fig:ftl-walkthrough}c) with \texttt{rollback attack detected: save counter lags TPM monotonic counter (disk ctr=19, tpm ctr=23)}, refusing to start the game.
 
 \section{Limitations and Discussion}
 

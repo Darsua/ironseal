@@ -459,7 +459,7 @@ Warning: Doubly defined name in dictionary for language zh-Hans: hotkey_drone3
 Warning: Doubly defined name in dictionary for language zh-Hans: max_augments
 Warning: Doubly defined name in dictionary: tutorial_continue
 Initializing Video
-Video: 1920x1080, fullscreen
+Video: 3456x1944, fullscreen
 Video Initialized
 Renderer: OpenGL version 4.6 (GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.5)
 Creating FBO...
@@ -531,7 +531,6 @@ Something went wrong in saving the profile!
 No previous crash detected
 Running Game!
 Warning: <FTL> not found in data/mup_mvkestrel_a.xml, adding wrapper tag
-Warning: <FTL> not found in data/mup_mvstealth_a.xml, adding wrapper tag
 CreateLocation - LocationEvent Seen, name: START_BEACON
 Fetching 3 on_game_event callbacks for START_BEACON
 UpdateLocation - LocationEvent Seen, name: START_BEACON_REAL
@@ -570,24 +569,37 @@ UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_JOB
 Fetching 0 on_game_event callbacks for STORAGE_CHECK_JOB
 UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_JOB_SALVAGE
 Fetching 0 on_game_event callbacks for STORAGE_CHECK_JOB_SALVAGE
-UpdateLocation - LocationEvent Seen, name: SALVAGE_DEFAULT_COLONY
-Fetching 0 on_game_event callbacks for SALVAGE_DEFAULT_COLONY
-UpdateLocation - LocationEvent Seen, name: SALVAGE_DEFAULT_COLONY_VISIT 14248
-Fetching 0 on_game_event callbacks for SALVAGE_DEFAULT_COLONY_VISIT 14248
-UpdateLocation - LocationEvent Seen, name: THE_JUDGES_VARIABLE_CLEAR
-Fetching 0 on_game_event callbacks for THE_JUDGES_VARIABLE_CLEAR
-Something went wrong in saving the profile!
-CreateLocation - LocationEvent Seen, name: DROPPOINT_CRAZYZOLTAN
-Fetching 0 on_game_event callbacks for DROPPOINT_CRAZYZOLTAN
-Something went wrong in saving the profile!
-UpdateLocation - LocationEvent Seen, name: DROPPOINT_CRAZYZOLTAN 225
-Fetching 0 on_game_event callbacks for DROPPOINT_CRAZYZOLTAN 225
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_JOB_LOAD
+Fetching 0 on_game_event callbacks for STORAGE_CHECK_JOB_LOAD
+UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_JOB
+Fetching 0 on_game_event callbacks for STORAGE_CHECK_JOB
 UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK
 Fetching 1 on_game_event callbacks for STORAGE_CHECK
 UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_REAL
 Fetching 0 on_game_event callbacks for STORAGE_CHECK_REAL
 UpdateLocation - LocationEvent Seen, name: STORAGE_CHECK_REAL 15780
 Fetching 0 on_game_event callbacks for STORAGE_CHECK_REAL 15780
+UpdateLocation - LocationEvent Seen, name: THE_JUDGES_VARIABLE_CLEAR
+Fetching 0 on_game_event callbacks for THE_JUDGES_VARIABLE_CLEAR
+Something went wrong in saving the profile!
+CreateLocation - LocationEvent Seen, name: DROPPOINT_SUPPLY_DEPOT
+Fetching 0 on_game_event callbacks for DROPPOINT_SUPPLY_DEPOT
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_SUPPLY_DEPOT_ATTACK_MANTIS
+Fetching 0 on_game_event callbacks for DROPPOINT_SUPPLY_DEPOT_ATTACK_MANTIS
+Warning: <FTL> not found in data/mu_mantis_fighter.xml, adding wrapper tag
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_SUPPLY_DEPOT_ATTACK_MANTIS 300
+Fetching 0 on_game_event callbacks for DROPPOINT_SUPPLY_DEPOT_ATTACK_MANTIS 300
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_SUPPLY_DEPOT_ATTACK_MANTIS 300 301
+Fetching 0 on_game_event callbacks for DROPPOINT_SUPPLY_DEPOT_ATTACK_MANTIS 300 301
+Something went wrong in saving the profile!
+CreateLocation - LocationEvent Seen, name: DROPPOINT_FORTIFICATIONS
+Fetching 0 on_game_event callbacks for DROPPOINT_FORTIFICATIONS
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_FORTIFICATIONS 207
+Fetching 0 on_game_event callbacks for DROPPOINT_FORTIFICATIONS 207
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_FORTIFICATIONS 207 208
+Fetching 0 on_game_event callbacks for DROPPOINT_FORTIFICATIONS 207 208
 Something went wrong in saving the profile!
 CreateLocation - LocationEvent Seen, name: DROPPOINT_PROTESTORS
 Fetching 0 on_game_event callbacks for DROPPOINT_PROTESTORS
@@ -597,14 +609,40 @@ Fetching 0 on_game_event callbacks for DROPPOINT_PROTESTORS 214
 UpdateLocation - LocationEvent Seen, name: DROPPOINT_PROTESTORS 214 215
 Fetching 0 on_game_event callbacks for DROPPOINT_PROTESTORS 214 215
 Something went wrong in saving the profile!
-CreateLocation - LocationEvent Seen, name: DROPPOINT_SKETCHY_UPGRADES
-Fetching 0 on_game_event callbacks for DROPPOINT_SKETCHY_UPGRADES
-Warning: <FTL> not found in data/mu_mvrebel_explorer.xml, adding wrapper tag
+CreateLocation - LocationEvent Seen, name: STOREEVENT_FED_MARKET
+Fetching 0 on_game_event callbacks for STOREEVENT_FED_MARKET
 Something went wrong in saving the profile!
-UpdateLocation - LocationEvent Seen, name: DROPPOINT_SKETCHY_UPGRADES 157
-Fetching 0 on_game_event callbacks for DROPPOINT_SKETCHY_UPGRADES 157
-UpdateLocation - LocationEvent Seen, name: DROPPOINT_SKETCHY_UPGRADES 157 158
-Fetching 0 on_game_event callbacks for DROPPOINT_SKETCHY_UPGRADES 157 158
+UpdateLocation - LocationEvent Seen, name: STOREEVENT_FED_MARKET 14854
+Fetching 0 on_game_event callbacks for STOREEVENT_FED_MARKET 14854
+UpdateLocation - LocationEvent Seen, name: STOREEVENT_FED_MARKET_WAIT
+Fetching 0 on_game_event callbacks for STOREEVENT_FED_MARKET_WAIT
+UpdateLocation - LocationEvent Seen, name: STOREEVENT_FED_MARKET_WAIT_REBEL
+Fetching 0 on_game_event callbacks for STOREEVENT_FED_MARKET_WAIT_REBEL
+Warning: <FTL> not found in data/mu_rebel_predator.xml, adding wrapper tag
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: COMBAT_CHECK
+Fetching 2 on_game_event callbacks for COMBAT_CHECK
+UpdateLocation - LocationEvent Seen, name: COMBAT_CHECK_REAL
+Fetching 0 on_game_event callbacks for COMBAT_CHECK_REAL
+UpdateLocation - LocationEvent Seen, name: COMBAT_CHECK_REAL 18471
+Fetching 0 on_game_event callbacks for COMBAT_CHECK_REAL 18471
+Something went wrong in saving the profile!
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: ESCAPE_REBEL
+Fetching 0 on_game_event callbacks for ESCAPE_REBEL
+Something went wrong in saving the profile!
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: DESTROYED_REBEL_GENERIC
+Fetching 0 on_game_event callbacks for DESTROYED_REBEL_GENERIC
+Something went wrong in saving the profile!
+Something went wrong in saving the profile!
+CreateLocation - LocationEvent Seen, name: DROPPOINT_SUPPLY_DEPOT
+Fetching 0 on_game_event callbacks for DROPPOINT_SUPPLY_DEPOT
+Something went wrong in saving the profile!
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_SUPPLY_DEPOT_DESTROYED
+Fetching 0 on_game_event callbacks for DROPPOINT_SUPPLY_DEPOT_DESTROYED
+UpdateLocation - LocationEvent Seen, name: DROPPOINT_SUPPLY_DEPOT_DESTROYED 285
+Fetching 0 on_game_event callbacks for DROPPOINT_SUPPLY_DEPOT_DESTROYED 285
 Something went wrong in saving the profile!
 Something went wrong in saving the profile!
 Something went wrong in saving the profile!
@@ -612,91 +650,181 @@ Something went wrong in saving the profile!
   "target_file": "/home/darrel/Projects/ironseal/.ftl-sandbox/xdg/FasterThanLight/hs_mv_continue.sav",
   "game_exit_code": 0,
   "initial_seq": 1,
-  "final_seq": 10,
-  "final_ctr": 10,
-  "autosaves_sealed": 9,
+  "final_seq": 19,
+  "final_ctr": 19,
+  "autosaves_sealed": 18,
   "permadeath": false,
   "events": [
     {
-      "timestamp": "2026-12-06T19:22:26.683019221+07:00",
+      "timestamp": "2026-12-20T10:56:47.719862605+07:00",
+      "kind": "init",
+      "seq": 1,
+      "ctr": 1,
+      "payload_bytes": 0,
+      "epoch_incremented": true,
+      "save_latency_ms": 17.908864
+    },
+    {
+      "timestamp": "2026-12-20T10:57:24.41119817+07:00",
       "kind": "autosave",
       "seq": 2,
       "ctr": 2,
-      "payload_bytes": 16992,
+      "payload_bytes": 17732,
       "epoch_incremented": true,
-      "save_latency_ms": 9.908262
+      "save_latency_ms": 9.517433
     },
     {
-      "timestamp": "2026-12-06T19:22:34.283518444+07:00",
+      "timestamp": "2026-12-20T10:57:34.634301196+07:00",
       "kind": "autosave",
       "seq": 3,
       "ctr": 3,
-      "payload_bytes": 17551,
+      "payload_bytes": 18273,
       "epoch_incremented": true,
-      "save_latency_ms": 10.383701
+      "save_latency_ms": 12.229924
     },
     {
-      "timestamp": "2026-12-06T19:22:43.38599348+07:00",
+      "timestamp": "2026-12-20T10:57:40.975998616+07:00",
       "kind": "autosave",
       "seq": 4,
       "ctr": 4,
-      "payload_bytes": 17871,
+      "payload_bytes": 18434,
       "epoch_incremented": true,
-      "save_latency_ms": 12.234166
+      "save_latency_ms": 14.329485
     },
     {
-      "timestamp": "2026-12-06T19:22:47.303842002+07:00",
+      "timestamp": "2026-12-20T10:57:43.556187554+07:00",
       "kind": "autosave",
       "seq": 5,
       "ctr": 5,
-      "payload_bytes": 17591,
+      "payload_bytes": 21093,
       "epoch_incremented": true,
-      "save_latency_ms": 10.982232
+      "save_latency_ms": 14.062638
     },
     {
-      "timestamp": "2026-12-06T19:23:04.486177966+07:00",
+      "timestamp": "2026-12-20T10:57:50.435791161+07:00",
       "kind": "autosave",
       "seq": 6,
       "ctr": 6,
-      "payload_bytes": 17796,
+      "payload_bytes": 18535,
       "epoch_incremented": true,
-      "save_latency_ms": 12.440318
+      "save_latency_ms": 13.791154
     },
     {
-      "timestamp": "2026-12-06T19:23:06.302759787+07:00",
+      "timestamp": "2026-12-20T10:57:52.254487707+07:00",
       "kind": "autosave",
       "seq": 7,
       "ctr": 7,
-      "payload_bytes": 17649,
+      "payload_bytes": 18415,
       "epoch_incremented": true,
-      "save_latency_ms": 9.744989
+      "save_latency_ms": 12.722455
     },
     {
-      "timestamp": "2026-12-06T19:23:22.345407163+07:00",
+      "timestamp": "2026-12-20T10:58:25.357078986+07:00",
       "kind": "autosave",
       "seq": 8,
       "ctr": 8,
-      "payload_bytes": 20375,
+      "payload_bytes": 18624,
       "epoch_incremented": true,
-      "save_latency_ms": 11.77833
+      "save_latency_ms": 14.923718
     },
     {
-      "timestamp": "2026-12-06T19:23:24.726505792+07:00",
+      "timestamp": "2026-12-20T10:58:26.435828929+07:00",
       "kind": "autosave",
       "seq": 9,
       "ctr": 9,
-      "payload_bytes": 20425,
+      "payload_bytes": 18477,
       "epoch_incremented": true,
-      "save_latency_ms": 13.645708
+      "save_latency_ms": 14.112011
     },
     {
-      "timestamp": "2026-12-06T19:23:26.365184784+07:00",
+      "timestamp": "2026-12-20T10:58:32.47431516+07:00",
       "kind": "autosave",
       "seq": 10,
       "ctr": 10,
-      "payload_bytes": 20425,
+      "payload_bytes": 18679,
       "epoch_incremented": true,
-      "save_latency_ms": 11.578469
+      "save_latency_ms": 12.552674
+    },
+    {
+      "timestamp": "2026-12-20T10:58:33.834133066+07:00",
+      "kind": "autosave",
+      "seq": 11,
+      "ctr": 11,
+      "payload_bytes": 22176,
+      "epoch_incremented": true,
+      "save_latency_ms": 12.04888
+    },
+    {
+      "timestamp": "2026-12-20T10:58:35.236096661+07:00",
+      "kind": "autosave",
+      "seq": 12,
+      "ctr": 12,
+      "payload_bytes": 22084,
+      "epoch_incremented": true,
+      "save_latency_ms": 13.866121
+    },
+    {
+      "timestamp": "2026-12-20T10:58:52.715950611+07:00",
+      "kind": "autosave",
+      "seq": 13,
+      "ctr": 13,
+      "payload_bytes": 22902,
+      "epoch_incremented": true,
+      "save_latency_ms": 13.800945
+    },
+    {
+      "timestamp": "2026-12-20T10:58:53.455426877+07:00",
+      "kind": "autosave",
+      "seq": 14,
+      "ctr": 14,
+      "payload_bytes": 22906,
+      "epoch_incremented": true,
+      "save_latency_ms": 13.65341
+    },
+    {
+      "timestamp": "2026-12-20T10:59:01.717449987+07:00",
+      "kind": "autosave",
+      "seq": 15,
+      "ctr": 15,
+      "payload_bytes": 19458,
+      "epoch_incremented": true,
+      "save_latency_ms": 15.521819
+    },
+    {
+      "timestamp": "2026-12-20T10:59:02.596908393+07:00",
+      "kind": "autosave",
+      "seq": 16,
+      "ctr": 16,
+      "payload_bytes": 19462,
+      "epoch_incremented": true,
+      "save_latency_ms": 14.869319
+    },
+    {
+      "timestamp": "2026-12-20T10:59:07.975437263+07:00",
+      "kind": "autosave",
+      "seq": 17,
+      "ctr": 17,
+      "payload_bytes": 19606,
+      "epoch_incremented": true,
+      "save_latency_ms": 13.764747
+    },
+    {
+      "timestamp": "2026-12-20T10:59:09.176317777+07:00",
+      "kind": "autosave",
+      "seq": 18,
+      "ctr": 18,
+      "payload_bytes": 19422,
+      "epoch_incremented": true,
+      "save_latency_ms": 14.866946
+    },
+    {
+      "timestamp": "2026-12-20T10:59:15.914927741+07:00",
+      "kind": "autosave",
+      "seq": 19,
+      "ctr": 19,
+      "payload_bytes": 19422,
+      "epoch_incremented": true,
+      "save_latency_ms": 13.260044
     }
   ]
 }
